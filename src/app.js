@@ -12,71 +12,70 @@ function showApp() {
   document.getElementById('app').hidden = false;
   render();
 }
+const G_ICON = `<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
 function landing() {
   return `<div class="land">
     <nav class="land-nav"><div class="gate-brand">${LOGO}<span>Зоряний шлях</span></div><button class="btn" data-g="auth" data-m="login">Увійти</button></nav>
     <section class="hero"><div>
-      <h1>Заробляй свої <em>винагороди</em></h1>
-      <p>Ти сам вирішуєш, скільки коштує кіно чи вечір без справ. Виконуєш 3 справи на день, збираєш зірки і забираєш нагороду без почуття провини.</p>
-      <div class="land-cta"><button class="btn primary big" data-g="auth" data-m="register">Почати безкоштовно</button><button class="btn big" data-g="tut">▶ Як це працює · 45 с</button></div>
-      <p class="sub" style="margin-top:14px">+5${STAR} за реєстрацію · вже є акаунт? <button class="link" data-g="auth" data-m="login">Увійти</button></p></div>
+      <h1>Ким ти хочеш <em>стати?</em></h1>
+      <p>Обери свої ролі, постав цілі й плануй тиждень. За кожну справу — зірки, за зірки — винагорода, яку ти сам собі обрав.</p>
+      <div class="land-cta"><button class="btn primary big" data-g="auth" data-m="register">Почати безкоштовно</button></div>
+      <p class="sub" style="margin-top:12px">+5${STAR} на старт</p></div>
       <div class="hero-demo" aria-hidden="true">
-        <div class="mock"><span class="label">Головна винагорода</span><div style="font-family:var(--f-display);font-size:1.15rem;margin:2px 0 10px">Кіно з друзями</div><div class="bar"><i style="width:78%"></i></div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="num">31 / 40${STAR}</span><span class="hint">≈ 2 дні</span></div></div>
-        <div class="mock"><div class="goal">${ring(2, 3, false)}<div><h3>Денна мета: 3 справи</h3><p class="sub">Ще 1 — і отримаєш +2${STAR}</p></div></div></div>
-        <div class="mock"><ul class="tasks"><li class="task done" style="--c:var(--s2)"><span class="chk">${CHECK}</span><span class="t">Прогулянка 20 хв</span><span class="chip">1${STAR}</span></li><li class="task done" style="--c:var(--s0)"><span class="chk">${CHECK}</span><span class="t">Розділ з економіки</span><span class="chip">2${STAR}</span></li><li class="task" style="--c:var(--s1)"><span class="chk">${CHECK}</span><span class="t">Тренування</span><span class="chip">3${STAR}</span></li></ul></div>
+        <div class="mock"><span class="label">Роль</span><div class="mock-t"><span class="sdot" style="background:var(--s1)"></span>Спортсмен</div><p class="sub" style="margin:2px 0 8px">🎯 Пробігти 10 км · до березня</p><div class="bar"><i style="width:60%"></i></div></div>
+        <div class="mock"><ul class="tasks"><li class="task done" style="--c:var(--s1)"><span class="chk">${CHECK}</span><div class="tb"><span class="t">Пробіжка 5 км</span></div><span class="chip">2${STAR}</span></li><li class="task" style="--c:var(--s0)"><span class="chk">${CHECK}</span><div class="tb"><span class="t">Розділ з економіки</span></div><span class="chip">2${STAR}</span></li></ul></div>
+        <div class="mock"><span class="label">Винагорода</span><div class="mock-t">Кіно з друзями</div><div class="bar"><i style="width:78%"></i></div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="num">31 / 40${STAR}</span><span class="hint">≈ 2 дні</span></div></div>
       </div></section>
-    <section class="steps">
-      <div class="card step"><span class="step-n">01</span><h3>Обери винагороду</h3><p>Кава, кіно, вечір без справ — і її ціна в зірках. Сайт підкаже, за скільки днів ти її заробиш.</p></div>
-      <div class="card step"><span class="step-n">02</span><h3>Виконуй 3 справи на день</h3><p>Кожна справа дає зірки, виконана денна мета — бонус і вогник серії. Розклади тиждень у календарі.</p></div>
-      <div class="card step"><span class="step-n">03</span><h3>Забери нагороду</h3><p>Насолоджуйся без почуття провини і поділися перемогою в сторіс.</p></div>
-    </section>
-    <section class="tut-sec" id="tutorial"><div><h2>Як це працює</h2><p class="sub">45 секунд — і ти знаєш усе: зірки, денна мета, вогник, календар, винагороди та прогноз.</p><button class="btn primary big" data-g="auth" data-m="register" style="margin-top:16px">Почати безкоштовно</button></div>${tutorialVideo(false)}</section>
-    <section style="margin-top:36px"><h2>Два режими гри</h2><div class="modes">${modeCard('basic', false, '')}${modeCard('hard', false, '')}</div></section>
-    <div class="land-cta" style="justify-content:center;margin-top:36px"><button class="btn primary big" data-g="auth" data-m="register">Почати безкоштовно</button></div>
-    <p class="land-foot">Зоряний шлях · гра у власне життя</p></div>`;
+    <section class="flow">${[['Роль', 'ким хочеш бути'], ['Ціль', 'що і до коли'], ['Тиждень', 'план справ'], ['Сьогодні', '3 справи'], ['Зірки', 'за кожну'], ['Винагорода', 'твоя']].map(([a, b], i) => `<div><span class="step-n">0${i + 1}</span><b>${a}</b><span class="sub">${b}</span></div>`).join('')}</section>
+    <div class="land-cta" style="justify-content:center;margin-top:28px"><button class="btn primary big" data-g="auth" data-m="register">Почати</button></div>
+    <p class="land-foot">Зоряний шлях</p></div>`;
 }
 function authView() {
   const m = ui.authMode;
   return `<div class="gate-c"><div class="gate-card stack" style="gap:16px">
     <div class="row" style="justify-content:space-between"><div class="gate-brand">${LOGO}<span>Зоряний шлях</span></div><button class="link" data-g="landing">← Назад</button></div>
-    ${m !== 'reset' ? `<div class="auth-tabs" role="tablist"><button class="${m === 'register' ? 'on' : ''}" data-g="mode-auth" data-m="register" role="tab">Реєстрація</button><button class="${m === 'login' ? 'on' : ''}" data-g="mode-auth" data-m="login" role="tab">Вхід</button></div>` : '<h2>Відновлення пароля</h2>'}
-    ${m === 'register' ? `<p class="sub" style="margin:0">Створи акаунт і отримай перші 5${STAR} для старту.</p>` : ''}
+    ${m !== 'reset' ? `<button class="btn big g-btn" id="g-btn" data-g="google">${G_ICON}<span>Увійти через Google</span></button>
+    <div class="or"><span>або поштою</span></div>
+    <div class="auth-tabs" role="tablist"><button class="${m === 'register' ? 'on' : ''}" data-g="mode-auth" data-m="register" role="tab">Реєстрація</button><button class="${m === 'login' ? 'on' : ''}" data-g="mode-auth" data-m="login" role="tab">Вхід</button></div>` : '<h2>Новий пароль</h2>'}
     <form class="stack" style="gap:12px" data-f="auth" novalidate>
       <label class="field auth"><span class="label">Пошта</span><input type="email" id="auth-email" autocomplete="email" inputmode="email" required></label>
-      ${m !== 'reset' ? `<label class="field auth"><span class="label">Пароль</span><span class="pw"><input type="password" id="auth-pass" autocomplete="${m === 'login' ? 'current-password' : 'new-password'}" minlength="6" required><button type="button" class="link" data-g="showpw">показати</button></span>${m === 'register' ? '<small class="sub">Мінімум 6 символів</small>' : ''}</label>` : '<p class="sub" style="margin:0">Надішлемо лист із посиланням для нового пароля.</p>'}
+      ${m !== 'reset' ? `<label class="field auth"><span class="label">Пароль${m === 'register' ? ' <span class="sub">(від 6 символів)</span>' : ''}</span><span class="pw"><input type="password" id="auth-pass" autocomplete="${m === 'login' ? 'current-password' : 'new-password'}" minlength="6" required><button type="button" class="link" data-g="showpw">показати</button></span></label>` : '<p class="sub" style="margin:0">Надішлемо лист із посиланням.</p>'}
       <p class="err" id="auth-err" role="alert">${esc(ui.authErr)}</p><p class="ok">${esc(ui.authMsg)}</p>
       <button class="btn primary big" type="submit" id="auth-submit">${m === 'login' ? 'Увійти' : m === 'register' ? 'Створити акаунт' : 'Надіслати лист'}</button>
     </form>
-    ${m === 'login' ? '<button class="link" data-g="mode-auth" data-m="reset">Забув пароль?</button>' : m === 'reset' ? '<button class="link" data-g="mode-auth" data-m="login">Повернутися до входу</button>' : ''}
+    ${m === 'login' ? '<button class="link" data-g="mode-auth" data-m="reset">Забув пароль?</button>' : m === 'reset' ? '<button class="link" data-g="mode-auth" data-m="login">← До входу</button>' : ''}
   </div></div>`;
 }
+const ROLE_PRESETS = ['Студент', 'Спортсмен', 'Друг', 'Професіонал', 'Сімʼянин', 'Творець', 'Здорова людина', 'Читач'];
 function startOnboarding() {
-  ui.onb = { step: 1, mode: null, picks: ['coffee'], custom: '', customCost: 30, tasks: ['', '', ''], newsletter: false, modeOnly: false };
+  ui.onb = { step: 1, roles: [], roleCustom: '', picks: ['coffee'], custom: '', customCost: 30, tasks: ['', '', ''], troles: [0, 0, 0] };
   showGate('onboard');
 }
 function onboardView() {
   const o = ui.onb, dots = `<div class="steps-dots">${[1, 2, 3].map(i => `<i class="${i <= o.step ? 'on' : ''}"></i>`).join('')}</div>`;
-  const head = `<div class="row" style="justify-content:space-between"><div class="gate-brand">${LOGO}<span>Зоряний шлях</span></div>${o.modeOnly ? '' : dots}</div>`;
+  const head = `<div class="row" style="justify-content:space-between"><div class="gate-brand">${LOGO}<span>Зоряний шлях</span></div>${dots}</div>`;
   let body = '';
   if (o.step === 1) {
-    const loc = CLOUD ? readLocal() : null;
-    body = `<div><h2>${o.modeOnly ? 'Новий вибір: режим гри' : 'Обери складність'}</h2><p class="sub">Від режиму залежать правила. Змінити можна будь-коли в профілі.</p></div>
-      <div class="grid2">${modeCard('basic', o.mode === 'basic', 'onb-mode')}${modeCard('hard', o.mode === 'hard', 'onb-mode')}</div>
-      <div class="row" style="justify-content:space-between"><span class="hint">${o.mode ? '' : 'Обери один із режимів'}</span><button class="btn primary big" data-g="onb-next" ${o.mode ? '' : 'disabled'}>${o.modeOnly ? 'Готово' : 'Далі'}</button></div>
-      ${o.modeOnly ? '' : `<div class="row" style="gap:16px">${loc && (loc.tasks.length || loc.rewards.length) ? '<button class="link" data-g="onb-local">Перенести прогрес з цього браузера</button>' : ''}<label class="link" for="onb-file">Відновити з резервної копії</label><input type="file" id="onb-file" accept="application/json,.json" hidden></div>`}
+    const loc = CLOUD ? readLocal() : null, extra = o.roles.filter(r => !ROLE_PRESETS.includes(r));
+    body = `<div><h2>Ким ти хочеш бути?</h2><p class="sub">Обери 1–3 ролі. Решту додаси потім.</p></div>
+      <div class="pick roles-pick">${[...ROLE_PRESETS, ...extra].map(r => `<button type="button" class="${o.roles.includes(r) ? 'on' : ''}" data-g="onb-role" data-k="${esc(r)}"><span>${esc(r)}</span></button>`).join('')}</div>
+      <form class="row" data-g-form="onb-role-add" style="flex-wrap:nowrap"><input type="text" id="onb-role-c" placeholder="Своя роль" maxlength="40" style="flex:1;min-width:0" aria-label="Своя роль"><button class="btn" type="submit">+</button></form>
+      <div class="row" style="justify-content:flex-end"><button class="btn primary big" data-g="onb-next" ${o.roles.length ? '' : 'disabled'}>Далі</button></div>
+      <div class="row" style="gap:16px">${loc && (loc.tasks.length || loc.rewards.length) ? '<button class="link" data-g="onb-local">Перенести прогрес з цього браузера</button>' : ''}<label class="link" for="onb-file">Відновити з копії</label><input type="file" id="onb-file" accept="application/json,.json" hidden></div>
       <p class="err" id="onb-err"></p>`;
   } else if (o.step === 2) {
-    body = `<div><h2>Що тебе порадує?</h2><p class="sub">Обери 1–3 винагороди. Перша стане головною, ціни можна змінити пізніше.</p></div>
+    body = `<div><h2>Що тебе порадує?</h2><p class="sub">Твоя винагорода за зірки. Ціни зміниш пізніше.</p></div>
       <div class="pick">${REWARD_PRESETS.map(r => `<button type="button" class="${o.picks.includes(r.key) ? 'on' : ''}" data-g="onb-pick" data-k="${r.key}"><span>${r.name}</span><span class="price">${r.cost}${STAR}</span></button>`).join('')}</div>
-      <div class="row"><input type="text" id="onb-custom" placeholder="Своя винагорода" value="${esc(o.custom)}" style="flex:1 1 180px" aria-label="Своя винагорода"><label class="row" style="gap:6px"><span class="sub">ціна</span><input type="number" id="onb-custom-cost" value="${o.customCost}" min="1" max="9999"></label></div>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="onb-custom" placeholder="Своя" value="${esc(o.custom)}" style="flex:1;min-width:0" aria-label="Своя винагорода"><input type="number" id="onb-custom-cost" value="${o.customCost}" min="1" max="9999" aria-label="Ціна"><span>${STAR}</span></div>
       <div class="row" style="justify-content:space-between"><button class="btn ghost" data-g="onb-back">Назад</button><button class="btn primary big" data-g="onb-next">Далі</button></div>`;
   } else {
-    const ph = ['Наприклад: прогулянка 20 хв', 'Наприклад: 10 сторінок книги', 'Наприклад: розібрати конспект'];
-    body = `<div><h2>Три справи на сьогодні</h2><p class="sub">Це твоя денна мета. Виконаєш усі три — день зараховано і запалиться вогник.</p></div>
-      <div class="stack" style="gap:8px">${[0, 1, 2].map(i => `<div class="row"><input type="text" id="onb-t${i}" value="${esc(o.tasks[i])}" placeholder="${ph[i]}" style="flex:1 1 200px" aria-label="Справа ${i + 1}">${o.mode === 'hard' ? `<input type="number" id="onb-s${i}" value="${i === 1 ? 2 : 1}" min="1" max="10" aria-label="Зірки">` : `<select id="onb-s${i}" aria-label="Складність">${Object.entries(DIFF).map(([k, d]) => `<option value="${k}" ${k === (i === 1 ? 'med' : 'easy') ? 'selected' : ''}>${d.name} · ${d.stars}${STAR}</option>`).join('')}</select>`}</div>`).join('')}</div>
-      <label class="check-row"><input type="checkbox" id="onb-news" ${o.newsletter ? 'checked' : ''}><span>Надсилати мені новини про оновлення (не частіше ніж раз на місяць)</span></label>
+    const ph = ['Пробіжка 20 хв', '10 сторінок книги', 'Розібрати конспект'];
+    body = `<div><h2>3 справи на сьогодні</h2><p class="sub">Виконаєш — день зараховано, +2${STAR}.</p></div>
+      <div class="stack" style="gap:10px">${[0, 1, 2].map(i => `<div class="onb-task"><input type="text" id="onb-t${i}" value="${esc(o.tasks[i])}" placeholder="${ph[i]}" aria-label="Справа ${i + 1}">
+        <div class="row" style="gap:6px;flex-wrap:nowrap"><select id="onb-r${i}" aria-label="Роль">${o.roles.map((r, k) => `<option value="${k}" ${k === (o.troles[i] || 0) ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+        <select id="onb-s${i}" aria-label="Складність">${Object.entries(DIFF).map(([k, d]) => `<option value="${k}" ${k === ((o.stars || [])[i] || (i === 1 ? 'med' : 'easy')) ? 'selected' : ''}>${d.name} · ${d.stars}${STAR}</option>`).join('')}</select></div></div>`).join('')}</div>
       <p class="err" id="onb-err"></p>
-      <div class="row" style="justify-content:space-between"><button class="btn ghost" data-g="onb-back">Назад</button><button class="btn star big" data-g="onb-finish">Почати гру · +5${STAR}</button></div>`;
+      <div class="row" style="justify-content:space-between"><button class="btn ghost" data-g="onb-back">Назад</button><button class="btn star big" data-g="onb-finish">Почати · +5${STAR}</button></div>`;
   }
   return `<div class="gate-c"><div class="gate-card wide stack" style="gap:18px">${head}${body}</div></div>`;
 }
@@ -96,23 +95,23 @@ function renderGate() {
 function saveOnbInputs() {
   const o = ui.onb, v = id => document.getElementById(id);
   if (v('onb-custom')) { o.custom = v('onb-custom').value.trim(); o.customCost = Math.max(1, parseInt(v('onb-custom-cost').value, 10) || 30); }
-  if (v('onb-t0')) { o.tasks = [0, 1, 2].map(i => v('onb-t' + i).value.trim()); o.stars = [0, 1, 2].map(i => v('onb-s' + i).value); o.newsletter = v('onb-news').checked; }
+  if (v('onb-t0')) { o.tasks = [0, 1, 2].map(i => v('onb-t' + i).value.trim()); o.stars = [0, 1, 2].map(i => v('onb-s' + i).value); o.troles = [0, 1, 2].map(i => +v('onb-r' + i).value || 0); }
 }
 function finishOnboarding() {
   saveOnbInputs();
-  const o = ui.onb;
-  if (!o.tasks.some(Boolean)) { document.getElementById('onb-err').textContent = 'Додай хоча б одну справу на сьогодні.'; return; }
+  const o = ui.onb, T = today();
+  if (!o.tasks.some(Boolean)) { document.getElementById('onb-err').textContent = 'Додай хоча б одну справу.'; return; }
   const s = emptyState();
-  s.mode = o.mode; s.onboarded = true; s.welcome = 5; s.joinedAt = today(); s.newsletter = o.newsletter;
-  o.picks.forEach(k => { const r = REWARD_PRESETS.find(x => x.key === k); if (r) s.rewards.push({ id: uid(), name: r.name, cost: r.cost, createdAt: today(), lockedUntil: addDays(today(), 7) }); });
-  if (o.custom) s.rewards.unshift({ id: uid(), name: o.custom, cost: o.customCost, createdAt: today(), lockedUntil: addDays(today(), 7) });
+  s.mode = 'basic'; s.onboarded = true; s.welcome = 5; s.joinedAt = T;
+  s.roles = o.roles.map((name, i) => ({ id: uid(), name, desc: '', goal: '', c: i % 8, createdAt: T }));
+  o.picks.forEach(k => { const r = REWARD_PRESETS.find(x => x.key === k); if (r) s.rewards.push({ id: uid(), name: r.name, cost: r.cost, createdAt: T, lockedUntil: addDays(T, 7) }); });
+  if (o.custom) s.rewards.unshift({ id: uid(), name: o.custom, cost: o.customCost, createdAt: T, lockedUntil: addDays(T, 7) });
   s.mainReward = s.rewards[0] ? s.rewards[0].id : null;
   state = s;
   o.tasks.forEach((text, i) => {
     if (!text) return;
-    const raw = o.stars[i];
-    const st = o.mode === 'hard' ? { stars: Math.min(10, Math.max(1, parseInt(raw, 10) || 1)) } : { diff: raw, stars: DIFF[raw].stars };
-    state.tasks.push(newTask({ text, day: today(), ...st, diff: st.diff || (st.stars >= 3 ? 'hard' : st.stars === 2 ? 'med' : 'easy') }));
+    const d = DIFF[o.stars[i]] ? o.stars[i] : 'easy', r = s.roles[o.troles[i] || 0];
+    state.tasks.push(newTask({ text, day: T, diff: d, stars: DIFF[d].stars, role: r ? r.id : null }));
   });
   ui.onb = null; ui.tab = 'today';
   lastSaved = null; loaded = true; flush();
@@ -122,12 +121,12 @@ function finishOnboarding() {
 function adoptState(s) {
   state = migrate(s).s; state.onboarded = true; if (!state.welcome) state.welcome = 5;
   lastSaved = null; loaded = true;
-  if (!state.mode) { ui.onb.step = 1; ui.onb.modeOnly = true; ui.onb.mode = null; renderGate(); return; }
+  if (!state.mode) state.mode = 'basic';
   flush(); startApp(false);
 }
 function startApp(changed) {
   loaded = true;
-  if (!state.mode) { ui.onb = { step: 1, mode: null, modeOnly: true }; showGate('onboard'); return; }
+  if (!state.mode) { state.mode = 'basic'; changed = true; }
   watchRemote();
   showApp();
   setSave(!CLOUD ? 'Лише в цьому браузері' : pending ? 'Зберігаю…' : 'Збережено');
@@ -289,18 +288,19 @@ document.addEventListener('click', async e => {
     const k = g.dataset.g;
     if (k === 'auth' || k === 'mode-auth') { ui.authMode = g.dataset.m; ui.authErr = ''; ui.authMsg = ''; const em = document.getElementById('auth-email'); if (em) ui.lastEmail = em.value.trim(); showGate('auth'); }
     else if (k === 'landing') showGate('landing');
-    else if (k === 'tut') { const s = document.getElementById('tutorial'); if (s) { s.scrollIntoView({ behavior: 'smooth', block: 'center' }); const v = s.querySelector('video'); if (v) { v.muted = true; v.play().catch(() => {}); } } }
+    else if (k === 'google') { ui.authErr = ''; await googleSignIn(); }
     else if (k === 'showpw') { const p = document.getElementById('auth-pass'); p.type = p.type === 'password' ? 'text' : 'password'; g.textContent = p.type === 'password' ? 'показати' : 'сховати'; }
     else if (k === 'logout') { if (fb) fb.auth.signOut(fb.au); }
     else if (k === 'retry') { ui.authErr = ''; try { await openAccount(); } catch (er) { ui.authErr = authError(er); showGate('error'); } }
     else if (k === 'onb-next') {
       const o = ui.onb; saveOnbInputs();
-      if (o.modeOnly) { state.mode = o.mode; ui.onb = null; flush(); startApp(false); toast(o.mode === 'hard' ? 'Режим: важкий' : 'Режим: базовий'); return; }
+      if (o.step === 1 && !o.roles.length) { toast('Обери хоча б одну роль'); return; }
       if (o.step === 2 && !o.picks.length && !o.custom) { toast('Обери хоча б одну винагороду'); return; }
       o.step++; renderGate();
     }
     else if (k === 'onb-back') { saveOnbInputs(); ui.onb.step--; renderGate(); }
     else if (k === 'onb-pick') { saveOnbInputs(); const o = ui.onb, i = o.picks.indexOf(g.dataset.k); if (i >= 0) o.picks.splice(i, 1); else if (o.picks.length < 3) o.picks.push(g.dataset.k); else toast('Максимум 3 — решту додаси потім'); renderGate(); }
+    else if (k === 'onb-role') { const o = ui.onb, r = g.dataset.k, i = o.roles.indexOf(r); if (i >= 0) o.roles.splice(i, 1); else if (o.roles.length < 3) o.roles.push(r); else toast('Максимум 3 — решту додаси потім'); renderGate(); }
     else if (k === 'onb-finish') finishOnboarding();
     else if (k === 'onb-local') adoptState(readLocal());
     return;
@@ -308,7 +308,6 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]');
   if (!b) return;
   const a = b.dataset.a, id = b.dataset.id;
-  if (a === 'onb-mode') { saveOnbInputs(); ui.onb.mode = b.dataset.m; renderGate(); return; }
   if (!loaded) return;
   const task = id && state.tasks.find(t => t.id === id);
   const T = today();
@@ -323,7 +322,7 @@ document.addEventListener('click', async e => {
     case 'edit': return openTaskSheet(id);
     case 'settoday': task.day = T; task.week = weekOf(T); return commit();
     case 'go': return goTab(b.dataset.tab);
-    case 'tutorial': return openTutorial();
+    case 'role-new': return openRoleSheet();
     case 'hide-prof-tip': state.profileTipHidden = true; return commit();
     case 'acct': return goTab('profile');
     case 'lucky': {
@@ -440,13 +439,19 @@ document.addEventListener('click', async e => {
   }
 });
 
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('.addf'); if (f && (e.target.matches('input[type=text],textarea'))) f.classList.toggle('has-text', !!e.target.value.trim()); });
 document.addEventListener('submit', e => {
+  if (e.target.dataset.gForm === 'onb-role-add') {
+    e.preventDefault(); const o = ui.onb, el = document.getElementById('onb-role-c'), r = el.value.trim().slice(0, 40);
+    if (r && !o.roles.includes(r)) { if (o.roles.length >= 3) toast('Максимум 3 — решту додаси потім'); else o.roles.push(r); }
+    renderGate(); return;
+  }
   const f = e.target.closest('[data-f]'); if (!f) return;
   e.preventDefault();
   if (f.dataset.f === 'auth') { submitAuth(); return; }
   if (!loaded) return;
   const T = today();
-  const val = id => document.getElementById(id).value.trim();
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
   const num = (id, d) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? d : Math.max(0, n); };
   switch (f.dataset.f) {
     case 'addtoday': { const text = val('today-text'); if (!text) return; state.tasks.push(newTask({ text, day: T, ...readStars('today-stars'), ...readTags('today') })); persist(); render('today-text'); return; }
@@ -495,7 +500,7 @@ document.addEventListener('submit', e => {
     case 'addrole': {
       const name = val('rl-name'); if (!name) { document.getElementById('rl-name').focus(); return; }
       const r = { id: uid(), name, desc: val('rl-desc'), goal: val('rl-goal'), c: readColor('rl-c', state.roles.length % 8), createdAt: T };
-      state.roles.push(r); ui.role = r.id; commit(); window.scrollTo({ top: 0 }); toast(`Роль «${name}» створено. Тепер її можна обирати для справ`); return;
+      state.roles.push(r); ui.role = r.id; ui.tab = 'roles'; closeSheet(); commit(); window.scrollTo({ top: 0 }); toast(`Роль «${name}» створено`); return;
     }
     case 'editrole': {
       const r = roleById(f.dataset.id); if (!r) return;
@@ -577,22 +582,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !document.getElementById('sheet').hidden) closeSheet();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('drag')) { e.preventDefault(); openTaskSheet(e.target.dataset.id); }
 });
-document.addEventListener('mousemove', e => {
-  const hit = e.target.id === 'fc-hit' ? e.target : null, tip = document.getElementById('fc-tip');
-  if (!tip) return;
-  if (!hit) { tip.hidden = true; return; }
-  const F = forecast(); if (F.need) return;
-  const svg = hit.ownerSVGElement, r = svg.getBoundingClientRect(), W = +hit.dataset.w, L = +hit.dataset.l, iw = +hit.dataset.iw, n = +hit.dataset.n;
-  const xv = (e.clientX - r.left) * (W / r.width);
-  const i = Math.round(((xv - L) / iw) * n);
-  let cum = 0; const cums = F.daily.map(v => (cum += v));
-  const total = cum;
-  let text;
-  if (i <= F.span) { const back = F.span - i; text = back === 0 ? `Сьогодні: ${total}${STAR} за ${dayWord(F.span)}` : `${dayWord(back)} тому: ${i ? cums[i - 1] : 0}${STAR}`; }
-  else { const k = i - F.span; text = `Через ${dayWord(k)}: ≈ +${Math.round(k * F.m)}${STAR} (${Math.max(0, Math.round(k * F.m - F.band(k)))}–${Math.round(k * F.m + F.band(k))})`; }
-  const wr = document.getElementById('fc-wrap').getBoundingClientRect();
-  tip.hidden = false; tip.textContent = text; tip.style.left = (e.clientX - wr.left) + 'px'; tip.style.top = (e.clientY - wr.top) + 'px';
-});
 /* ---------- tooltips: hover on desktop, tap on touch ---------- */
 const tipBox = document.createElement('div');
 tipBox.className = 'tipbox'; tipBox.hidden = true; tipBox.setAttribute('role', 'tooltip');
@@ -646,6 +635,7 @@ async function boot() {
   showGate('loading');
   try { await loadFirebase(); }
   catch (e) { ui.authErr = 'Не вдалося завантажити Firebase. Перевір інтернет і онови сторінку.'; showGate('error'); return; }
+  fb.auth.getRedirectResult(fb.au).catch(e => { ui.authErr = authError(e); if (ui.gate === 'auth') renderGate(); });
   fb.auth.onAuthStateChanged(fb.au, async user => {
     if (unwatch) { unwatch(); unwatch = null; }
     account = user; loaded = false; lastSaved = null; ui.authErr = ''; closeSheet();

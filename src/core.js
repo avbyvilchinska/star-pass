@@ -309,11 +309,29 @@ const AUTH_ERR = {
   'auth/invalid-credential': 'Неправильна пошта або пароль.', 'auth/invalid-login-credentials': 'Неправильна пошта або пароль.',
   'auth/wrong-password': 'Неправильна пошта або пароль.', 'auth/user-not-found': 'Неправильна пошта або пароль.', 'auth/user-disabled': 'Цей акаунт вимкнено.',
   'auth/too-many-requests': 'Забагато спроб. Зачекай кілька хвилин і спробуй ще.', 'auth/network-request-failed': 'Немає звʼязку з сервером. Перевір інтернет.',
-  'auth/operation-not-allowed': 'Вхід через пошту не увімкнено у Firebase.', 'auth/configuration-not-found': 'Firebase Authentication ще не увімкнено.',
+  'auth/operation-not-allowed': 'Цей спосіб входу ще не увімкнено у Firebase.',
+  'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-cancelled': '',
+  'auth/popup-blocked': 'Браузер заблокував вікно входу. Дозволь спливні вікна й спробуй ще.',
+  'auth/unauthorized-domain': 'Цей домен не додано у Firebase → Authentication → Authorized domains.',
+  'auth/account-exists-with-different-credential': 'Акаунт з цією поштою вже є. Увійди поштою й паролем.',
+  'auth/web-storage-unsupported': 'Браузер блокує вхід. Відкрий сайт у Chrome або Safari.', 'auth/configuration-not-found': 'Firebase Authentication ще не увімкнено.',
   'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Неправильний apiKey у config.js.',
   'permission-denied': 'Немає доступу до бази. Перевір правила Firestore.', 'unavailable': 'Немає звʼязку з базою. Перевір інтернет.'
 };
-function authError(e) { return AUTH_ERR[e && e.code] || (e && e.message ? e.message.replace(/^Firebase:\s*/, '') : 'Щось пішло не так.'); }
+function authError(e) { const k = e && e.code; if (k in AUTH_ERR) return AUTH_ERR[k]; return (e && e.message ? e.message.replace(/^Firebase:\s*/, '') : 'Щось пішло не так.'); }
+// вбудовані браузери Instagram / Telegram / Facebook: Google там вхід блокує
+const inAppBrowser = () => /FBAN|FBAV|Instagram|Telegram|Line\/|; wv\)|TikTok/i.test(navigator.userAgent);
+async function googleSignIn() {
+  if (inAppBrowser()) { ui.authErr = 'Google не пускає зі вбудованого браузера. Відкрий сайт у Chrome або Safari (⋯ → «Відкрити в браузері»).'; renderGate(); return; }
+  const p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+  const btn = document.getElementById('g-btn'); if (btn) btn.disabled = true;
+  try { await fb.auth.signInWithPopup(fb.au, p); }
+  catch (e) {
+    if (e && e.code === 'auth/popup-blocked') { try { await fb.auth.signInWithRedirect(fb.au, p); setTimeout(() => { if (btn) btn.disabled = false; }, 4000); return; } catch (e2) { e = e2; } }
+    ui.authErr = authError(e); if (btn) btn.disabled = false;
+    const el = document.getElementById('auth-err'); if (el) el.textContent = ui.authErr;
+  }
+}
 async function submitAuth() {
   const email = document.getElementById('auth-email').value.trim();
   const passEl = document.getElementById('auth-pass');
