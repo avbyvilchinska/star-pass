@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Зоряний шлях — гра у власне життя: виконуй 3 справи на день, збирай зірки й обмінюй їх на винагороди, які сам собі призначив.">
-<meta name="theme-color" content="#2E3ECF">
+<meta name="theme-color" content="#F2F2F4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)">
 <title>Зоряний шлях</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E59B00' d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}
@@ -522,6 +522,396 @@ details.card[open]>summary::after{content:"▴"}
 .day-head{justify-content:space-between;align-items:center}
 .label .sub{text-transform:none;letter-spacing:0;font-weight:500}
 .roles-pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* =====================================================================
+   v5 — Swiss / editorial. Білий фон, типографіка замість коробок,
+   тонкі лінії замість рамок, колір лише для ролей, статусів і зірок.
+   ===================================================================== */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F5F5F6; --fg:#121316; --muted:#6C7078; --faint:#A4A8AF;
+  --line:#E9EAEC; --line-strong:#D3D5D9; --ink:#121316; --ink-soft:#F1F1F3;
+  --star:#D49A12; --star-ink:#8C6408; --star-soft:#FBF3DF; --good:#1E8A55; --flame:#E2581B;
+  --s0:#3A55E0; --s1:#D4475A; --s2:#1E8A55; --s3:#C17A1F; --s4:#7A4CC9; --s5:#138A9C; --s6:#C24A8E; --s7:#6B7A1C;
+  --f-display:"Onest", system-ui, sans-serif; --f-body:"Onest", system-ui, -apple-system, "Segoe UI", sans-serif; --f-num:"Onest", system-ui, sans-serif;
+  --shadow:none;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F1012; --surface:#0F1012; --surface-2:#17181B; --fg:#ECEDEF; --muted:#8E929A; --faint:#5D6168;
+  --line:#222428; --line-strong:#33363B; --ink:#ECEDEF; --ink-soft:#1C1D20;
+  --star:#E8B53A; --star-ink:#F0C964; --star-soft:#2A2312; --good:#4CC98A; --flame:#FF8A3D;
+  --s0:#7C8EFF; --s1:#F07D8C; --s2:#4CC98A; --s3:#E9A35E; --s4:#B08CF0; --s5:#4CC3D9; --s6:#EE80C0; --s7:#B3C55A; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F1012; --surface:#0F1012; --surface-2:#17181B; --fg:#ECEDEF; --muted:#8E929A; --faint:#5D6168;
+  --line:#222428; --line-strong:#33363B; --ink:#ECEDEF; --ink-soft:#1C1D20;
+  --star:#E8B53A; --star-ink:#F0C964; --star-soft:#2A2312; --good:#4CC98A; --flame:#FF8A3D;
+  --s0:#7C8EFF; --s1:#F07D8C; --s2:#4CC98A; --s3:#E9A35E; --s4:#B08CF0; --s5:#4CC3D9; --s6:#EE80C0; --s7:#B3C55A; color-scheme:dark }
+body{font-size:15px;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.btn.primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+
+/* ---------- шапка ---------- */
+.top{background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line)}
+.top-in{padding:14px 24px 0;gap:18px;align-items:center}
+.brand{font-weight:600;font-size:.98rem;letter-spacing:-.01em}
+.brand svg{width:18px;height:18px}
+.pill{background:none!important;border:0!important;padding:0;gap:5px;font-size:.95rem}
+.pill b{font-family:var(--f-body);font-weight:600;font-size:1rem;font-variant-numeric:tabular-nums}
+.wallet{color:var(--fg)}
+.wallet svg{width:16px;height:16px}
+.wallet.bump b{animation:bump .5s ease}
+@keyframes bump{30%{color:var(--star-ink);transform:scale(1.18)}}
+.wallet b{display:inline-block}
+.flame{color:var(--faint)}
+.flame svg{width:15px;height:15px;fill:var(--line-strong)}
+.acct{border:0;padding:0;background:none}
+.acct span:last-child{display:none}
+.av{width:30px;height:30px;background:var(--surface-2);color:var(--fg);font-weight:600;font-size:.85rem}
+.acct.on .av{background:var(--fg);color:var(--bg)}
+.tabs{padding:4px 24px 0;gap:22px}
+.tab{padding:12px 0 11px;font-weight:500;font-size:.92rem;border-bottom-width:1.5px}
+.tab[aria-selected="true"]{border-color:var(--fg)}
+main{padding-inline:24px}
+
+/* ---------- спільні елементи v5 ---------- */
+.v5{padding-top:40px}
+.txt{border:0;background:none;padding:0;color:var(--muted);font-size:.88rem;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.txt:hover{color:var(--fg)}
+.txt.strong{color:var(--fg);text-decoration:none;font-weight:600}
+.hair{display:block;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.hair i{display:block;height:100%;background:var(--fg);border-radius:2px}
+.v5 .note{background:none;border:0;border-left:2px solid var(--star);border-radius:0;padding:4px 0 4px 14px;margin-bottom:24px}
+.v5 .note.fire{border-left-color:var(--flame)}
+.v5 h2{font-family:var(--f-body)}
+
+/* блок зі списком */
+.blk{margin-bottom:40px}
+.blk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--fg);list-style:none}
+.blk-h h2{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.blk-h .num,.blk-h .sub{font-size:.8rem;color:var(--muted)}
+summary.blk-h{cursor:pointer}
+summary.blk-h::-webkit-details-marker{display:none}
+summary.blk-h::after{content:"+";color:var(--muted);margin-left:8px}
+details[open]>summary.blk-h::after{content:"−"}
+.blk-pool .blk-h{border-bottom-color:var(--line-strong);justify-content:flex-start}
+.blk-pool .blk-h .sub{margin-left:auto}
+.blk-pool .blk-h h2{color:var(--muted)}
+
+/* рядок списку */
+.lines{list-style:none;margin:0;padding:0}
+.ln{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);min-height:56px}
+.ln-empty{padding:18px 0;color:var(--muted);font-size:.92rem;border-bottom:1px solid var(--line)}
+.lchk{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-strong);background:none;padding:0;display:grid;place-items:center;transition:border-color .15s,background .2s}
+.lchk svg{width:12px;height:12px;fill:none;stroke:var(--bg);stroke-width:2.6;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s}
+.lchk:hover{border-color:var(--c,var(--fg))}
+.ln.done .lchk{background:var(--c,var(--fg));border-color:var(--c,var(--fg))}
+.ln.done .lchk svg{opacity:1;transform:scale(1)}
+.ln.done .lchk{animation:chk .35s ease}
+@keyframes chk{40%{transform:scale(.82)}}
+.l-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;color:inherit}
+button.l-body{cursor:pointer}
+.l-t{font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.ln.done .l-t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.l-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-size:.8rem;color:var(--muted);line-height:1.4}
+.l-meta>i{font-style:normal;color:var(--faint);margin:0 7px}
+.l-role{display:inline-flex;align-items:center;gap:6px}
+.l-role b{width:7px;height:7px;border-radius:50%;flex:none}
+.ln.done .l-meta{color:var(--faint)}
+.l-st{flex:none;font-size:.85rem;color:var(--star-ink);font-variant-numeric:tabular-nums;border:0;background:none;padding:0;min-width:28px;text-align:right}
+.ln.done .l-st{color:var(--faint)}
+.l-st.ok{color:var(--good)}
+.l-act{flex:none;border:1px solid var(--line-strong);background:none;border-radius:999px;font-size:.78rem;padding:4px 10px;color:var(--fg)}
+.l-act:hover{border-color:var(--fg)}
+
+/* поле «додати» як рядок */
+.addl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 14px;align-items:center;margin:0;padding:6px 0;border-bottom:1px solid var(--line)}
+.addl .plus{width:22px;text-align:center;color:var(--faint);font-size:1.2rem;line-height:1}
+.addl input[type=text]{border:0;background:none;padding:12px 0;font-size:1rem;outline:none;box-shadow:none}
+.addl input[type=text]::placeholder{color:var(--faint)}
+.addl:focus-within .plus{color:var(--fg)}
+.btn-ok{border:0;background:var(--fg);color:var(--bg);width:30px;height:30px;border-radius:50%;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .15s}
+.addl.has-text .btn-ok{opacity:1;pointer-events:auto}
+.addl .addf-opts{grid-column:2/-1;padding-bottom:6px}
+.addl .addf-opts select,.addl .addf-opts input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.84rem}
+
+/* ---------- СЬОГОДНІ ---------- */
+.today5{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:72px;max-width:1040px}
+.t-aside{position:sticky;top:130px;align-self:start}
+.t-dow{margin:0;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.t-date{margin:2px 0 28px;font-weight:500;font-size:2.6rem;line-height:1;letter-spacing:-.035em}
+.t-date{font-size:1.9rem}
+.t-date .num{font-weight:600;font-size:5.2rem;display:block;letter-spacing:-.05em;margin-bottom:6px}
+.t-goal .segs{display:flex;gap:4px}
+.segs i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.segs i.on{background:var(--fg)}
+.t-goal.ok .segs i{background:var(--star)}
+.t-goal p{margin:10px 0 0;font-size:.88rem;color:var(--muted)}
+.t-goal p b{color:var(--fg);font-weight:600}
+.t-stats{margin:36px 0 0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.t-stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);position:relative}
+.t-stats dt{font-size:.85rem;color:var(--muted);min-width:0}
+.t-stats dd{margin:0;font-weight:600;font-size:1rem;white-space:nowrap}
+.t-stats dd small{font-weight:400;color:var(--muted);font-size:.8rem;margin-left:2px}
+.t-stats .rw{cursor:pointer;padding-bottom:16px}
+.t-stats .rw .hair{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:none}
+.t-stats .rw .hair i{background:var(--star)}
+.btn-gold{margin-top:18px;width:100%;border:0;border-radius:999px;background:var(--star);color:#fff;font-weight:600;padding:12px 16px}
+.t-note{font-size:.85rem;color:var(--muted);margin:18px 0 0}
+.t-foot{margin:8px 0 0}
+.t-main{min-width:0}
+
+/* ---------- РОЛІ ---------- */
+.roles5{max-width:1040px}
+.pg-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:36px}
+.pg-h h1{margin:0;font-weight:500;font-size:2.6rem;letter-spacing:-.035em;line-height:1}
+.split{margin-bottom:48px}
+.split-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.split-big{margin:0;display:flex;align-items:flex-end;gap:12px;line-height:1.2}
+.split-big .num{font-size:3.2rem;font-weight:600;letter-spacing:-.04em;line-height:.85}
+.split-big span:last-child{font-size:.92rem}
+.split-big small{color:var(--muted);font-size:.82rem}
+.seg-txt{display:flex;gap:16px}
+.seg-txt button{border:0;background:none;padding:2px 0;color:var(--muted);font-size:.88rem;border-bottom:1.5px solid transparent}
+.seg-txt button.on{color:var(--fg);border-color:var(--fg)}
+.split-bar{display:flex;gap:3px;height:14px}
+.split-bar i{display:block;border-radius:2px;min-width:4px;transition:flex .4s ease}
+.split-bar i.none{flex:1;background:var(--line)}
+.split-lab{display:flex;gap:3px;margin-top:8px}
+.split-lab span{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:4px;white-space:nowrap;overflow:hidden}
+.rtable{list-style:none;margin:0;padding:0;border-top:1px solid var(--fg)}
+.rtable li{border-bottom:1px solid var(--line)}
+.rrow{width:100%;display:grid;grid-template-columns:4px minmax(0,1fr) 180px 56px 64px;align-items:center;gap:20px;padding:18px 0;border:0;background:none;text-align:left;color:inherit}
+.rrow:hover .rname b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.rmark{width:4px;height:36px;border-radius:2px;background:var(--c)}
+.rname{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rname b{font-weight:600;font-size:1.05rem}
+.rgoal{font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rgoal i{font-style:normal;color:var(--faint)}
+.rprog{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}
+.rprog .hair{flex:1}
+.rprog .hair i{background:var(--c)}
+.rshare,.rstars{text-align:right;font-size:.92rem}
+.rstars{color:var(--star-ink)}
+.rt-legend{display:grid;grid-template-columns:4px minmax(0,1fr) 180px 56px 64px;gap:20px;margin:10px 0 0;font-size:.74rem;color:var(--faint)}
+.rt-legend span:nth-child(1){grid-column:3}
+.rt-legend span:nth-child(2),.rt-legend span:nth-child(3){text-align:right;white-space:nowrap}
+.rt-legend span:nth-child(3){grid-column:5}
+.flat-form{max-width:520px;margin-top:28px}
+.v5 .chain{max-width:520px}
+
+/* сторінка ролі: без коробок */
+.role5 .card{background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 28px;border-bottom:1px solid var(--line)}
+.role5 > section.card:first-of-type h2{font-size:2.2rem;font-weight:500;letter-spacing:-.03em}
+.role5 .sdot{background:var(--c)!important}
+.role5 .kpi{background:none;border:0;padding:0;margin-right:18px;color:var(--muted)}
+.role5 .goal-card{border:0;border-left:2px solid var(--c);border-radius:0;box-shadow:none;background:none;padding:4px 0 4px 14px}
+
+/* анімація зірки */
+.burst{position:fixed;z-index:99;pointer-events:none;display:flex;align-items:center;gap:3px;background:none;padding:0;font-family:var(--f-body);font-weight:600;font-size:.85rem;color:var(--star-ink);transform:translate(-50%,-50%);animation:star5 .9s cubic-bezier(.2,.7,.3,1) forwards}
+.burst svg{width:16px;height:16px;fill:var(--star);animation:spin5 .9s ease-out}
+@keyframes star5{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-110%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}
+@keyframes spin5{from{transform:rotate(-72deg)}}
+@media (prefers-reduced-motion:reduce){.burst,.burst svg,.ln.done .lchk,.wallet.bump b{animation:none}.burst{opacity:0}}
+
+/* ---------- планшет і телефон ---------- */
+@media (max-width:900px){
+  .today5{grid-template-columns:1fr;gap:28px}
+  .t-aside{position:static}
+  .t-date{display:flex;align-items:baseline;gap:10px;margin-bottom:22px;font-size:1.9rem}
+  .t-date .num{display:inline;font-size:3.4rem;margin:0}
+  .t-stats{flex-direction:row;margin-top:24px;border-top:0}
+  .t-stats>div{flex:1;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 0 12px 14px;border-bottom:0;border-left:1px solid var(--line)}
+  .t-stats>div:first-child{padding-left:0;border-left:0}
+  .t-stats dt{font-size:.75rem;max-width:100%}
+  .t-stats .rw .hair{left:14px;bottom:4px}
+  .btn-gold{width:auto}
+  .rrow{grid-template-columns:4px minmax(0,1fr) 120px 48px 56px;gap:14px}
+  .rt-legend{grid-template-columns:4px minmax(0,1fr) 120px 48px 56px;gap:14px}
+}
+@media (max-width:640px){
+  .top{backdrop-filter:none;background:var(--bg)}
+  .top-in{padding:12px 16px 10px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:none;padding:0 8px env(safe-area-inset-bottom,0px);gap:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  .tab{flex:1;padding:14px 2px 16px;font-size:.8rem;border-bottom:0;border-top:1.5px solid transparent;margin-top:-1px;text-align:center}
+  .tab[aria-selected="true"]{border-top-color:var(--fg)}
+  main{padding-inline:20px;padding-bottom:110px}
+  .v5{padding-top:24px}
+  .t-date .num{font-size:3rem}
+  .t-date{font-size:1.6rem}
+  .ln{gap:12px}
+  .pg-h h1{font-size:2rem}
+  .pg-h{margin-bottom:26px}
+  .split-big .num{font-size:2.6rem}
+  .rrow{grid-template-columns:4px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:6px 14px;padding:16px 0}
+  .rmark{grid-row:1/3;height:100%;min-height:40px}
+  .rname{grid-column:2}
+  .rshare{grid-column:3;grid-row:1;align-self:start;font-weight:600}
+  .rprog{grid-column:2/4;grid-row:2}
+  .rstars{display:none}
+  .rt-legend{display:none}
+}
+
+.save{font-size:.74rem;color:var(--faint)}
+@media (max-width:640px){.save{display:none}}
+.rstars.zero{color:var(--faint)}
+@media (max-width:640px){.brand span{display:inline!important;font-size:.92rem}}
+
+/* =====================================================================
+   v7 — у дусі Stoic: світло-сіре тло, білі м'які картки, чорні кнопки-пігулки,
+   смуга тижня, плаваюча навігація. Кольори ролей — лише акценти.
+   ===================================================================== */
+:root{--bg:#F2F2F4;--surface:#FFFFFF;--surface-2:#EBEBEE;--fg:#111113;--muted:#7C7C83;--faint:#ABABB2;--line:#E7E7EB;--line-strong:#D4D4DA;--ink:#111113;--ink-soft:#EBEBEE;--star:#E9A514;--star-ink:#9B6A00;--star-soft:#FFF4D8;
+  --f-display:"Onest",system-ui,sans-serif;--f-body:"Onest",system-ui,-apple-system,sans-serif;--f-num:"Onest",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bg:#0E0E10;--surface:#1A1A1D;--surface-2:#242428;--fg:#F2F2F4;--muted:#9A9AA2;--faint:#66666D;--line:#2A2A2F;--line-strong:#3A3A40;--ink:#F2F2F4;--ink-soft:#242428}}
+:root[data-theme="dark"]{--bg:#0E0E10;--surface:#1A1A1D;--surface-2:#242428;--fg:#F2F2F4;--muted:#9A9AA2;--faint:#66666D;--line:#2A2A2F;--line-strong:#3A3A40;--ink:#F2F2F4;--ink-soft:#242428}
+body{background:var(--bg);font-size:16px}
+
+/* шапка */
+.top{background:color-mix(in srgb,var(--bg) 88%,transparent);border:0}
+.top-in{padding:18px 24px 6px;align-items:center;gap:12px}
+.brand{font-weight:700;font-size:1rem}
+.chips{display:flex;gap:8px}
+.pill{background:var(--surface)!important;border:0!important;border-radius:999px;padding:8px 13px!important;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pill b{font-weight:700!important;font-size:.95rem!important;font-family:var(--f-body)!important;color:var(--fg)}
+.flame svg{fill:var(--faint)}.flame.on svg{fill:var(--flame)}
+.wallet svg{fill:var(--star)!important}
+.greet{display:none;font-weight:700;font-size:1.25rem;letter-spacing:-.02em}
+.save{display:none}
+.acct .av{width:40px;height:40px;background:var(--surface);color:var(--fg);font-size:1rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.acct.on .av{background:var(--fg);color:var(--bg)}
+.tabs{gap:6px;padding:8px 24px 0;border:0}
+.tab{display:flex;align-items:center;gap:8px;border:0!important;border-radius:999px;padding:9px 16px!important;font-weight:600;font-size:.92rem;color:var(--muted)}
+.tab svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+/* спільне v7 */
+.v7{padding-top:20px;max-width:880px}
+.v7 .note{background:var(--surface);border:0;border-radius:20px;padding:14px 16px;margin:0 0 16px}
+.sec{margin-top:30px}
+.sec>header{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 12px}
+.sec h2{font-family:var(--f-body);font-weight:700;font-size:1.3rem;letter-spacing:-.02em}
+.sec>header span{font-size:.88rem;color:var(--muted);font-weight:500}
+.txt{color:var(--muted);font-size:.88rem}
+
+/* смуга тижня */
+.wk{display:flex;justify-content:space-between;gap:4px;margin:0 0 18px}
+.wd{flex:1;max-width:58px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 0 10px;border-radius:16px;font-size:.8rem;color:var(--muted);font-weight:500}
+.wd b{height:20px;display:grid;place-items:center;font-weight:600;font-size:.95rem;color:var(--fg)}
+.wd b svg{width:16px;height:16px;fill:none;stroke:var(--fg);stroke-width:2.4}
+.wd.fut b,.wd.fut span{color:var(--faint)}
+.wd.now{background:var(--surface);box-shadow:0 0 0 1.5px var(--line-strong);color:var(--fg)}
+
+/* дві головні картки */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hc{background:var(--surface);border-radius:28px;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:250px}
+.hc small{font-size:.86rem;color:var(--muted);font-weight:500}
+.hc h3{margin:10px 0 0;font-weight:700;font-size:1.35rem;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+.hc p{margin:8px 0 0;font-size:.86rem;color:var(--muted)}
+.hc .dots{display:flex;gap:6px;margin-top:14px}
+.hc .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}
+.hc .dots i.on{background:var(--star);transform:scale(1.15)}
+.pbtn{margin-top:auto;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--fg);border-radius:999px;padding:11px 20px;font-weight:600;font-size:.92rem;transition:transform .12s}
+.pbtn:active{transform:scale(.96)}
+.hc.dark{background:linear-gradient(180deg,#2A2A2E 0%,#0F0F11 70%);color:#fff}
+.hc.dark small,.hc.dark p{color:#A8A8AF}
+.pbtn.inv{background:#fff;color:#111;border-color:#fff}
+.social{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted);font-size:.86rem;text-align:center}
+.social b{color:var(--fg);font-weight:600}
+
+/* список справ — одна біла картка */
+.slist{list-style:none;margin:0;padding:4px 18px;background:var(--surface);border-radius:24px}
+.sr{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sr:last-child{border-bottom:0}
+.sck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line-strong);background:none;padding:0;display:grid;place-items:center;transition:background .2s,border-color .2s,transform .15s}
+.sck svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.8;opacity:0;transition:opacity .15s}
+.sck:active{transform:scale(.88)}
+.sr.done .sck{background:var(--fg);border-color:var(--fg)}
+.sr.done .sck svg{opacity:1}
+.sb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;border:0;background:none;padding:0;text-align:left;color:inherit}
+.sb b{font-weight:600;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.sb small{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rd{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
+.sr.done .sb b{color:var(--faint);text-decoration:line-through}
+.sst{flex:none;font-weight:600;font-size:.88rem;color:var(--star-ink);background:var(--star-soft);border-radius:999px;padding:4px 10px}
+.sr.done .sst{background:var(--surface-2);color:var(--faint)}
+.spill{flex:none;border:0;background:var(--fg);color:var(--bg);border-radius:999px;padding:7px 12px;font-weight:600;font-size:.8rem}
+.empty-card{width:100%;border:1.5px dashed var(--line-strong);background:none;border-radius:24px;padding:22px;color:var(--muted);font-weight:500}
+
+/* рутина — плитки */
+.tiles{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tiles::-webkit-scrollbar{display:none}
+.tile{flex:0 0 124px;scroll-snap-align:start;background:var(--surface);border:0;border-radius:24px;padding:18px 10px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;color:inherit}
+.tic{width:58px;height:58px;border-radius:50%;background:#111113;color:#fff;display:grid;place-items:center;margin-bottom:8px;transition:background .25s,transform .25s}
+.tic i{font-style:normal;font-weight:700;font-size:1.2rem}
+.tic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6}
+.tile.on .tic{background:var(--c);transform:rotate(-8deg)}
+.tile b{font-weight:600;font-size:.88rem;line-height:1.25}
+.tile small{font-size:.76rem;color:var(--muted)}
+
+.foot{text-align:center;margin:28px 0 0}
+.fab{position:fixed;right:max(24px,calc(50vw - 560px));bottom:32px;z-index:25;width:58px;height:58px;border-radius:50%;border:0;background:#111113;color:#fff;font-size:1.8rem;font-weight:300;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .15s}
+.fab:active{transform:scale(.92)}
+
+/* ---------- Ролі ---------- */
+.s-h{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 18px}
+.s-h h1{margin:0;font-weight:700;font-size:2.1rem;letter-spacing:-.03em}
+.rbtn{width:44px;height:44px;border-radius:50%;border:0;background:#111113;color:#fff;font-size:1.5rem;font-weight:300}
+.wcard{background:var(--surface);border-radius:28px;padding:22px}
+.sum{text-align:center}
+.seg2{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px}
+.seg2 button{border:0;background:none;border-radius:999px;padding:8px 18px;font-weight:600;font-size:.88rem;color:var(--muted)}
+.seg2 button.on{background:#111113;color:#fff}
+.bign{margin:18px 0 0;font-weight:700;font-size:3.6rem;line-height:1;letter-spacing:-.05em}
+.bigl{margin:6px 0 18px;color:var(--muted);font-size:.92rem}
+.sbar{display:flex;gap:4px;height:12px}
+.sbar i{display:block;border-radius:6px;transition:flex .4s}
+.sleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:14px;font-size:.84rem;color:var(--muted)}
+.sleg span{display:inline-flex;align-items:center;gap:6px}.sleg i{width:8px;height:8px;border-radius:50%}
+.sleg b{color:var(--fg);font-weight:600}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+.rtile{background:var(--surface);border:0;border-radius:26px;padding:18px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;color:inherit;min-height:196px;transition:transform .15s}
+.rtile:active{transform:scale(.98)}
+.rtop{display:flex;justify-content:space-between;align-items:flex-start;width:100%;margin-bottom:14px}
+.rav{width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2rem}
+.rcount{font-size:.9rem;color:var(--muted)}.rcount b{font-weight:700;font-size:1.35rem;color:var(--fg);letter-spacing:-.02em}
+.rnm{font-weight:700;font-size:1.12rem;letter-spacing:-.01em}
+.rgl{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.rpb{width:100%;height:6px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,var(--surface));margin-top:auto;overflow:hidden}
+.rpb i{display:block;height:100%;background:var(--c);border-radius:6px}
+.rst{font-size:.78rem;color:var(--star-ink);font-weight:600;margin-top:8px}
+.rtile.quiet .rav{background:color-mix(in srgb,var(--c) 22%,var(--surface));color:var(--c)}
+.s-roles .flat-form{margin:0;max-width:none}
+
+/* телефон */
+@media (max-width:640px){
+  .top-in{padding:14px 16px 4px;display:grid;grid-template-columns:1fr auto 1fr}
+  .brand{display:none}
+  .chips{justify-self:start}
+  .greet{display:block;justify-self:center}
+  .acct{justify-self:end}
+  .pill{padding:7px 11px!important}
+  .tabs{position:fixed;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:30;background:var(--surface);border-radius:999px;padding:6px;gap:2px;box-shadow:0 6px 24px rgba(0,0,0,.08),0 0 0 1px var(--line);border:0;backdrop-filter:none}
+  .tab{flex:1;flex-direction:column;gap:3px;padding:8px 2px!important;font-size:.68rem;border-radius:999px}
+  .tab svg{width:21px;height:21px}
+  .tab[aria-selected="true"]{background:var(--bg);box-shadow:none}
+  main{padding-inline:14px;padding-bottom:130px}
+  .v7{padding-top:10px}
+  .hc{min-height:236px;padding:20px 14px 16px;border-radius:26px}
+  .hc h3{font-size:1.18rem}
+  .fab{left:50%;right:auto;margin-left:-29px;bottom:96px}
+  .s-h h1{font-size:1.9rem}
+  .rgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .rtile{min-height:184px;padding:16px;border-radius:24px}
+  .rav{width:42px;height:42px;font-size:1.05rem}
+  .slist{padding:2px 16px}
+}
+.chips{background:var(--surface);border-radius:999px;padding:0 4px;box-shadow:0 1px 2px rgba(0,0,0,.04);gap:0}
+.chips .pill{box-shadow:none;background:none!important;padding:8px 9px!important}
+.pbtn{white-space:nowrap;padding:11px 18px}
+@media (max-width:640px){.chips .pill{padding:7px 7px!important}.greet{font-size:1.15rem}.pbtn{padding:10px 14px;font-size:.86rem}}
+.v7{margin-inline:auto}
+.fab,.rbtn,.seg2 button.on,.tic{background:var(--fg);color:var(--bg)}
+.tic svg,.sck svg{stroke:var(--bg)}
+.tile.on .tic{color:#fff}.tile.on .tic svg{stroke:#fff}
 </style>
 <script src="config.js"></script>
 </head>
@@ -531,16 +921,17 @@ details.card[open]>summary::after{content:"▴"}
 <header class="top">
   <div class="top-in">
     <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span>Зоряний шлях</span></div>
-    <div class="pill flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5s.9 3.1-1.4 6.1C10 10.3 7 12 7 16a5 5 0 0 0 10 0c0-2.3-1-3.9-1-3.9s2.5 1 2.5 4.4A6.5 6.5 0 0 1 5.5 16C5.5 9 13.5 7.8 13.5 1.5z"/></svg><b>0</b></div>
-    <div class="pill wallet" title="Зірки на рахунку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b id="balance">0</b></div>
+    <div class="chips"><div class="pill flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5s.9 3.1-1.4 6.1C10 10.3 7 12 7 16a5 5 0 0 0 10 0c0-2.3-1-3.9-1-3.9s2.5 1 2.5 4.4A6.5 6.5 0 0 1 5.5 16C5.5 9 13.5 7.8 13.5 1.5z"/></svg><b>0</b></div>
+    <div class="pill wallet" title="Зірки на рахунку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b id="balance">0</b></div></div>
+    <div class="greet" id="greet"></div>
     <div class="save" id="save"></div>
     <button class="acct" id="acct" data-a="acct" aria-label="Профіль"><span class="av"></span><span></span></button>
   </div>
   <nav class="tabs" role="tablist" id="tabs">
-    <button class="tab" data-tab="today" role="tab">Сьогодні</button>
-    <button class="tab" data-tab="week" role="tab">Тиждень</button>
-    <button class="tab" data-tab="roles" role="tab">Ролі</button>
-    <button class="tab" data-tab="rewards" role="tab">Винагороди</button>
+    <button class="tab" data-tab="today" role="tab"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Сьогодні</span></button>
+    <button class="tab" data-tab="week" role="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Тиждень</span></button>
+    <button class="tab" data-tab="roles" role="tab"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="8" r="2.6"/><path d="M16 13.2c2.4 0 4 1.5 4.5 4.3"/></svg><span>Ролі</span></button>
+    <button class="tab" data-tab="rewards" role="tab"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2.5 0-5-1-5-3s2.5-2 5 3c2.5-5 5-5 5-3s-2.5 3-5 3"/></svg><span>Винагороди</span></button>
   </nav>
 </header>
 <main id="view"></main>
@@ -908,6 +1299,8 @@ async function submitAuth() {
 /* ================= header ================= */
 function renderHeader() {
   document.getElementById('balance').textContent = C.balance;
+  const hr = new Date().getHours();
+  document.getElementById('greet').textContent = hr < 5 ? 'доброї ночі.' : hr < 12 ? 'доброго ранку.' : hr < 18 ? 'добрий день.' : hr < 23 ? 'добрий вечір.' : 'доброї ночі.';
   const fl = document.getElementById('flame');
   fl.classList.toggle('on', C.todayCredited);
   fl.querySelector('b').textContent = C.streak;
@@ -972,37 +1365,95 @@ function ring(done, goal, ok) {
 }
 
 /* ================= today ================= */
+/* ---------- v5: рядок списку без карток ---------- */
+function lineMeta(parts) { const p = parts.filter(Boolean); return p.length ? `<span class="l-meta">${p.map(x => `<span>${x}</span>`).join('<i>·</i>')}</span>` : ''; }
+function roleBit(rid) { const r = rid && roleById(rid); return r ? `<span class="l-role"><b style="background:${roleColor(rid) || 'var(--faint)'}"></b>${esc(r.name)}</span>` : ''; }
+function lineTask(t, opt = {}) {
+  const g = t.goal && goalById(t.goal);
+  const meta = lineMeta([t.time && `<span class="num">${t.time}</span>`, roleBit(t.role), g && `${esc(g.title)}`, t.carried && `перенесено${t.carried > 1 ? ' ×' + t.carried : ''}`]);
+  return `<li class="ln ${t.done ? 'done' : ''}" style="--c:${colorOf(t)}">
+    <button class="lchk" data-a="task" data-id="${t.id}" aria-label="${t.done ? 'Зняти позначку' : 'Виконано'}">${CHECK}</button>
+    <button class="l-body" data-a="edit" data-id="${t.id}"><span class="l-t">${esc(t.text)}</span>${meta}</button>
+    ${opt.toToday ? `<button class="l-act" data-a="settoday" data-id="${t.id}">на сьогодні</button>` : ''}
+    ${isHard() ? `<button class="l-st" data-a="stars" data-id="${t.id}">${t.stars}${STAR}</button>` : `<span class="l-st">${t.stars}${STAR}</span>`}
+  </li>`;
+}
+function lineHabit(h, d) {
+  const i = habitWeek(h, weekOf(d)), on = !!(state.habitLog[h.id] || {})[d];
+  return `<li class="ln ${on ? 'done' : ''}" style="--c:${habitColor(h)}">
+    <button class="lchk" data-a="habit" data-id="${h.id}" data-d="${d}" aria-label="${on ? 'Зняти позначку' : 'Виконано'}">${CHECK}</button>
+    <button class="l-body" data-a="habit-edit" data-id="${h.id}"><span class="l-t">${esc(h.text)}</span>${lineMeta([`<span class="num">${i.done.length}/${i.need}</span> за тиждень`, roleBit(h.role)])}</button>
+    <span class="l-st ${i.ok ? 'ok' : ''}">${i.c.stars}${STAR}</span></li>`;
+}
+function lineChallenge(c, d) {
+  const on = !!c.checks[d];
+  return `<li class="ln ${on ? 'done' : ''}" style="--c:var(--s4)">
+    <button class="lchk" data-a="chday" data-id="${c.id}" data-d="${d}" aria-label="Відмітити день">${CHECK}</button>
+    <span class="l-body"><span class="l-t">${esc(c.name)}</span>${lineMeta([`челендж`, `день <span class="num">${daysBetween(c.start, d) + 1}</span> з ${c.days}`])}</span>
+    <span class="l-st">${c.stars}${STAR}</span></li>`;
+}
+function sRow(t, opt = {}) {
+  const r = t.role && roleById(t.role), g = t.goal && goalById(t.goal);
+  const sub = [t.time, r && `<span class="rd" style="--c:${roleColor(t.role) || 'var(--faint)'}"></span>${esc(r.name)}`, g && esc(g.title)].filter(Boolean).join(' · ');
+  return `<li class="sr ${t.done ? 'done' : ''}" style="--c:${colorOf(t)}">
+    <button class="sck" data-a="task" data-id="${t.id}" aria-label="${t.done ? 'Зняти позначку' : 'Виконано'}">${CHECK}</button>
+    <button class="sb" data-a="edit" data-id="${t.id}"><b>${esc(t.text)}</b>${sub ? `<small>${sub}</small>` : ''}</button>
+    ${opt.toToday ? `<button class="spill" data-a="settoday" data-id="${t.id}">Сьогодні</button>` : `<span class="sst">${t.stars}${STAR}</span>`}
+  </li>`;
+}
+function sTile(kind, x, d) {
+  if (kind === 'h') {
+    const i = habitWeek(x, weekOf(d)), on = !!(state.habitLog[x.id] || {})[d];
+    return `<button class="tile ${on ? 'on' : ''}" style="--c:${habitColor(x)}" data-a="habit" data-id="${x.id}" data-d="${d}">
+      <span class="tic">${on ? CHECK : `<i>${esc(x.text.trim()[0] || '•').toUpperCase()}</i>`}</span><b>${esc(x.text)}</b><small>${i.done.length}/${i.need} за тиждень</small></button>`;
+  }
+  const on = !!x.checks[d];
+  return `<button class="tile ${on ? 'on' : ''}" style="--c:var(--s4)" data-a="chday" data-id="${x.id}" data-d="${d}">
+    <span class="tic">${on ? CHECK : `<i>${daysBetween(x.start, d) + 1}</i>`}</span><b>${esc(x.name)}</b><small>день ${daysBetween(x.start, d) + 1} з ${x.days}</small></button>`;
+}
 function viewToday() {
-  const T = today(), dt = parse(T), w = weekOf(T);
-  const list = state.tasks.filter(t => t.day === T).sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : 0);
+  const T = today(), w = weekOf(T);
+  const list = state.tasks.filter(t => t.day === T).sort((a, b) => (a.done - b.done) || ((a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : 0));
   const pool = state.tasks.filter(t => t.week === w && !t.day && !t.done);
   const active = state.challenges.filter(c => T >= c.start && T <= addDays(c.start, c.days - 1));
+  const hs = habitsOn(T), next = list.find(t => !t.done);
   const mr = mainReward(), minimalNow = state.minimal.find(p => T >= p.from && T <= p.to), rep = repairState();
-  const ok = C.todayCredited, bonus = minimalNow ? 1 : 2;
-  let h = `<div class="stack">
-    <div class="day-head"><h2>${DOW[dt.getDay()][0].toUpperCase() + DOW[dt.getDay()].slice(1)}, ${dt.getDate()} ${MON_G[dt.getMonth()]}</h2>${minimalNow ? `<span class="tag">мінімальний план до ${fmtShort(minimalNow.to)}</span>` : ''}</div>`;
+  const ok = C.todayCredited, bonus = minimalNow ? 1 : 2, n = Math.min(C.todayDone, C.goal), left = C.goal - n;
+  let h = `<div class="s-today">`;
+  // тиждень
+  h += `<div class="wk">${[...Array(7)].map((_, k) => { const d = addDays(w, k), dd = parse(d), cr = C.credited[d];
+    return `<div class="wd ${d === T ? 'now' : ''} ${d > T ? 'fut' : ''}"><span>${DOW_S[dd.getDay()]}</span><b>${cr ? CHECK : dd.getDate()}</b></div>`; }).join('')}</div>`;
   h += carryNote();
   if (rep === 'need') h += `<div class="note fire"><span class="grow">Учора вогник згас. Виконай мету і ще одну справу — він повернеться.</span></div>`;
   if (rep === 'ready') h += `<div class="note fire"><span class="grow">Можна повернути вогник.</span><button class="btn star" data-a="repair">Повернути</button></div>`;
   if (rep === 'used' || rep === 'hard') h += `<div class="note fire"><span class="grow">Учора вогник згас — починаємо нову серію.</span></div>`;
-
-  h += `<section class="card today-top"><div class="goal"><span class="ring-tip" data-tip="${TIPS.goal}">${ring(C.todayDone, C.goal, ok)}</span><div style="min-width:0">
-      <h3>${ok ? '<span class="goal-ok">День зараховано</span>' : 'Денна мета'}</h3>
-      <p class="sub">${ok ? `+${bonus}${STAR} · вогник горить` : `Ще ${C.goal - C.todayDone} — і +${bonus}${STAR}`}</p></div></div>
-    ${mr ? `<div class="mini-rw"><div class="row" style="justify-content:space-between;gap:8px"><span class="sub ell">До «${esc(mr.name)}»</span><span class="num">${Math.max(0, C.balance)}/${mr.cost}${STAR}</span></div>
-      <div class="bar"><i style="width:${Math.min(100, Math.max(0, C.balance) / mr.cost * 100)}%"></i></div>
-      ${C.balance >= mr.cost ? `<button class="btn star" style="margin-top:8px" data-a="buy" data-id="${mr.id}">Забрати винагороду</button>` : ''}</div>`
-      : `<button class="link" data-a="go" data-tab="rewards">+ Обери винагороду</button>`}</section>`;
-
-  h += `<section class="card"><h3>Справи</h3>
-    <ul class="tasks">${list.map(t => taskRow(t)).join('') || '<li class="empty">Додай справи на сьогодні — 3 виконані і є денна мета.</li>'}</ul>
-    ${addForm('addtoday', 'today-text', 'Нова справа', starsField('today-stars') + tagFields('today', null))}</section>`;
-
-  const hs = habitsOn(T);
-  if (hs.length || active.length) h += `<section class="card"><h3>Рутина</h3><ul class="tasks">${hs.map(x => habitRow(x, T)).join('')}${active.map(c => challengeRow(c, T)).join('')}</ul></section>`;
-  if (pool.length) h += `<section class="card"><h3>З блокнота тижня</h3><ul class="tasks">${pool.map(t => taskRow(t, { toToday: true })).join('')}</ul></section>`;
-  h += `<div>${minimalNow ? `<button class="link" data-a="minimal-off">Вимкнути мінімальний план</button>` : `<button class="link" data-a="minimal">Хворію або завал — мінімальний план</button>`}</div>`;
-  return h + '</div>';
+  // дві головні картки
+  h += `<div class="duo">
+    <section class="hc">
+      <small>Денна мета</small>
+      <h3>${ok ? 'День<br>зараховано!' : `Ще ${left} ${plural(left, 'справа', 'справи', 'справ')}`}</h3>
+      <div class="dots">${[...Array(C.goal)].map((_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</div>
+      <p>${ok ? `+${bonus}${STAR} · вогник горить` : `і +${bonus}${STAR} на рахунок`}</p>
+      <button class="pbtn" data-a="fab">Додати справу</button>
+    </section>
+    <section class="hc dark">
+      ${next ? `<small>Далі${next.time ? ' · ' + next.time : ''}</small><h3>${esc(next.text)}</h3>
+        <p>${next.role && roleById(next.role) ? esc(roleById(next.role).name) + ' · ' : ''}${next.stars}${STAR}</p>
+        <button class="pbtn inv" data-a="task" data-id="${next.id}">Виконано</button>`
+      : `<small>${list.length ? 'Усе зроблено' : 'Сьогодні порожньо'}</small><h3>${list.length ? 'Можна видихнути.' : 'Що зробиш сьогодні?'}</h3><p>${pool.length ? `${pool.length} в блокноті тижня` : ' '}</p>
+        <button class="pbtn inv" data-a="${list.length ? 'go' : 'fab'}" data-tab="week">${list.length ? 'Відкрити тиждень' : 'Додати справу'}</button>`}
+    </section></div>`;
+  h += mr ? `<button class="social" data-a="go" data-tab="rewards"><b>${Math.max(0, C.balance)} з ${mr.cost}${STAR}</b> до «${esc(mr.name)}» · ${C.balance >= mr.cost ? 'можна забирати' : etaText(mr.cost).replace(' за твоїм темпом', '')}</button>`
+    : `<button class="social" data-a="go" data-tab="rewards">Обери винагороду, до якої збираєш зірки</button>`;
+  // справи
+  h += `<section class="sec"><header><h2>Справи</h2><span>${list.filter(t => t.done).length} з ${list.length}</span></header>
+    ${list.length ? `<ul class="slist">${list.map(t => sRow(t)).join('')}</ul>` : `<button class="empty-card" data-a="fab">+ Додай першу справу на сьогодні</button>`}</section>`;
+  if (hs.length || active.length) h += `<section class="sec"><header><h2>Рутина</h2><span>${hs.filter(x => (state.habitLog[x.id] || {})[T]).length + active.filter(c => c.checks[T]).length} з ${hs.length + active.length}</span></header>
+    <div class="tiles">${hs.map(x => sTile('h', x, T)).join('')}${active.map(c => sTile('c', c, T)).join('')}</div></section>`;
+  if (pool.length) h += `<section class="sec"><header><h2>Блокнот тижня</h2><span>${pool.length} без дня</span></header><ul class="slist">${pool.map(t => sRow(t, { toToday: true })).join('')}</ul></section>`;
+  h += `<p class="foot">${minimalNow ? `Мінімальний план до ${fmtShort(minimalNow.to)} · <button class="txt" data-a="minimal-off">вимкнути</button>` : `<button class="txt" data-a="minimal">Хворію або завал — мінімальний план</button>`}</p>`;
+  h += `<button class="fab" data-a="fab" aria-label="Нова справа">+</button>`;
+  return h + `</div>`;
 }
 
 /* ================= calendar ================= */
@@ -1109,7 +1560,10 @@ function render(focusId) {
   C = calc();
   renderHeader();
   const sc = document.getElementById('cal-scroll'), sx = sc ? sc.scrollLeft : null;
-  document.getElementById('view').innerHTML = (VIEWS[ui.tab] || viewToday)();
+  const vw = document.getElementById('view');
+  vw.className = ['today', 'roles'].includes(ui.tab) || !VIEWS[ui.tab] ? 'v5 v7' : '';
+  document.body.classList.toggle('v5-on', vw.className === 'v5');
+  vw.innerHTML = (VIEWS[ui.tab] || viewToday)();
   const sc2 = document.getElementById('cal-scroll');
   if (sc2) {
     if (sx !== null) sc2.scrollLeft = sx;
@@ -1482,22 +1936,45 @@ function roleForm(n) {
     <div class="field"><span class="label">Колір</span>${colorField('rl-c', n % 8)}</div>
     <div class="row"><button class="btn primary" type="submit">Створити роль</button></div></form>`;
 }
+function rolesSplit(span) {
+  const W = weekOf(today()), roles = state.roles || [];
+  const rows = roles.map(r => {
+    const wk = roleWeek(r.id, W);
+    return { r, done: span === 'all' ? roleDone(r.id).length : wk.done, planned: wk.planned, wdone: wk.done, stars: roleStars(r.id) };
+  });
+  let free;
+  if (span === 'all') free = state.tasks.filter(t => t.done && t.doneAt && (!t.role || !roleById(t.role))).length
+    + (state.habits || []).filter(h => !h.role || !roleById(h.role)).reduce((a, h) => a + Object.keys(state.habitLog[h.id] || {}).length, 0);
+  else free = state.tasks.filter(t => t.week === W && t.done && (!t.role || !roleById(t.role))).length
+    + (state.habits || []).filter(h => !h.role || !roleById(h.role)).reduce((a, h) => a + habitWeek(h, W).done.length, 0);
+  return { rows, free };
+}
 function viewRoles() {
   if (ui.role && roleById(ui.role)) return viewRole(roleById(ui.role));
-  const roles = state.roles || [], W = weekOf(today());
-  let h = `<div class="stack"><div class="day-head"><h2>Ролі</h2>${roles.length ? `<button class="btn" data-a="role-new">+ Роль</button>` : ''}</div>`;
-  if (!roles.length) return h + `<section class="card stack" style="gap:14px">
-      <div class="chain"><div><b>Роль</b><i>Водій</i></div><div><b>Ціль</b><i>Права до 1 березня</i></div><div><b>Справи</b><i>Тест з ПДР</i></div></div>
-      ${roleForm(0)}</section></div>`;
-  h += `<div class="grid">${roles.map(r => {
-    const wk = roleWeek(r.id, W), pct = wk.planned ? Math.round(wk.done / wk.planned * 100) : 0;
-    const gs = activeGoals(r.id).sort((a, b) => a.deadline.localeCompare(b.deadline));
-    return `<button class="card role-card" data-a="role-open" data-id="${r.id}" type="button" style="--c:${roleColor(r.id) || 'var(--line)'}">
-      <div class="row" style="justify-content:space-between;gap:8px"><h3><span class="sdot" style="background:var(--c)"></span>${esc(r.name)}</h3><span class="sub">${wk.done}/${wk.planned}</span></div>
-      <p class="sub role-goal ${gs.length ? '' : 'muted'}">${gs.length ? `🎯 ${esc(gs[0].title)} · до ${fmtShort(gs[0].deadline)}${gs.length > 1 ? ` · +${gs.length - 1}` : ''}` : 'Без цілі'}</p>
-      <div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div></button>`;
-  }).join('')}</div>`;
-  return h + '</div>';
+  const roles = state.roles || [], span = ui.rolesSpan === 'all' ? 'all' : 'week', W = weekOf(today());
+  let h = `<div class="s-roles"><header class="s-h"><h1>Ролі</h1>${roles.length ? `<button class="rbtn" data-a="role-new" aria-label="Нова роль">+</button>` : ''}</header>`;
+  if (!roles.length) return h + `<section class="wcard"><div class="flat-form">${roleForm(0)}</div></section></div>`;
+  const { rows, free } = rolesSplit(span), total = rows.reduce((a, x) => a + x.done, 0) + free;
+  const segs = rows.filter(x => x.done).map(x => ({ c: roleColor(x.r.id) || 'var(--faint)', n: x.done, name: x.r.name }));
+  if (free) segs.push({ c: 'var(--line-strong)', n: free, name: 'Без ролі' });
+  h += `<section class="wcard sum">
+    <div class="seg2"><button class="${span === 'week' ? 'on' : ''}" data-a="roles-span" data-s="week">Тиждень</button><button class="${span === 'all' ? 'on' : ''}" data-a="roles-span" data-s="all">Весь час</button></div>
+    <p class="bign">${total}</p><p class="bigl">${plural(total, 'справа виконана', 'справи виконано', 'справ виконано')} ${span === 'all' ? 'за весь час' : 'цього тижня'}</p>
+    <div class="sbar">${total ? segs.map(s => `<i style="flex:${s.n};background:${s.c}" title="${esc(s.name)}: ${s.n}"></i>`).join('') : '<i style="flex:1;background:var(--line)"></i>'}</div>
+    ${total ? `<div class="sleg">${segs.map(s => `<span><i style="background:${s.c}"></i>${esc(s.name)} <b>${Math.round(s.n / total * 100)}%</b></span>`).join('')}</div>` : ''}
+  </section>`;
+  h += `<div class="rgrid">${rows.map(x => {
+    const g = activeGoals(x.r.id).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+    const pct = x.planned ? Math.round(x.wdone / x.planned * 100) : 0, quiet = !x.wdone && !x.planned;
+    return `<button class="rtile ${x.wdone ? '' : 'quiet'}" data-a="role-open" data-id="${x.r.id}" style="--c:${roleColor(x.r.id) || 'var(--faint)'}">
+      <span class="rtop"><span class="rav">${esc(x.r.name.trim()[0] || '?').toUpperCase()}</span><span class="rcount"><b>${x.wdone}</b>/${x.planned}</span></span>
+      <b class="rnm">${esc(x.r.name)}</b>
+      <span class="rgl">${g ? `${esc(g.title)} · до ${fmtShort(g.deadline)}` : 'Без цілі'}</span>
+      <span class="rpb"><i style="width:${pct}%"></i></span>
+      <span class="rst">${x.stars}${STAR} зароблено</span>
+    </button>`;
+  }).join('')}</div></div>`;
+  return h;
 }
 function openRoleSheet() { openSheet(`<h3 style="margin-bottom:12px">Нова роль</h3>${roleForm((state.roles || []).length)}`, '#rl-name'); }
 function viewRole(r) {
@@ -1505,7 +1982,7 @@ function viewRole(r) {
   const openTasks = state.tasks.filter(t => t.role === r.id && !t.done).sort((a, b) => (a.day || a.week) < (b.day || b.week) ? -1 : 1);
   const hs = activeHabits().filter(h => h.role === r.id);
   const ed = ui.editRole === r.id;
-  let h = `<div class="stack"><div><button class="link" data-a="role-back">← Ролі</button></div>`;
+  let h = `<div class="stack role5" style="--c:${roleColor(r.id) || 'var(--faint)'}"><div><button class="txt" data-a="role-back">← Усі ролі</button></div>`;
   h += ed ? `<form class="card stack" style="gap:12px" data-f="editrole" data-id="${r.id}">
       <label class="field"><span class="label">Роль</span><input type="text" id="re-name" value="${esc(r.name)}" maxlength="60"></label>
       <label class="field"><span class="label">Ким хочеш бути</span><textarea id="re-desc" rows="2">${esc(r.desc)}</textarea></label>
@@ -2071,11 +2548,11 @@ document.addEventListener('pointercancel', () => {
 /* ================= feedback ================= */
 function burst(el, n) {
   if (!el || n <= 0) return;
-  const r = el.getBoundingClientRect();
-  const b = document.createElement('span');
-  b.className = 'burst'; b.textContent = '+' + n + STAR;
-  b.style.left = (r.left + r.width / 2 - 18) + 'px'; b.style.top = (r.top - 6) + 'px';
-  document.body.appendChild(b); setTimeout(() => b.remove(), 1000);
+  const r = el.getBoundingClientRect(), b = document.createElement('span');
+  b.className = 'burst'; b.innerHTML = `${STAR_SVG}<b>+${n}</b>`;
+  b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + r.height / 2) + 'px';
+  document.body.appendChild(b); setTimeout(() => b.remove(), 900);
+  const w = document.querySelector('.wallet'); if (w) { w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }
 }
 function arm(key) {
   if (ui.armed[key]) { delete ui.armed[key]; return true; }
@@ -2167,6 +2644,8 @@ document.addEventListener('click', async e => {
     case 'settoday': task.day = T; task.week = weekOf(T); return commit();
     case 'go': return goTab(b.dataset.tab);
     case 'role-new': return openRoleSheet();
+    case 'roles-span': ui.rolesSpan = b.dataset.s; return render();
+    case 'fab': return openQuickAdd(today(), null);
     case 'hide-prof-tip': state.profileTipHidden = true; return commit();
     case 'acct': return goTab('profile');
     case 'lucky': {

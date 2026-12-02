@@ -261,22 +261,45 @@ function roleForm(n) {
     <div class="field"><span class="label">Колір</span>${colorField('rl-c', n % 8)}</div>
     <div class="row"><button class="btn primary" type="submit">Створити роль</button></div></form>`;
 }
+function rolesSplit(span) {
+  const W = weekOf(today()), roles = state.roles || [];
+  const rows = roles.map(r => {
+    const wk = roleWeek(r.id, W);
+    return { r, done: span === 'all' ? roleDone(r.id).length : wk.done, planned: wk.planned, wdone: wk.done, stars: roleStars(r.id) };
+  });
+  let free;
+  if (span === 'all') free = state.tasks.filter(t => t.done && t.doneAt && (!t.role || !roleById(t.role))).length
+    + (state.habits || []).filter(h => !h.role || !roleById(h.role)).reduce((a, h) => a + Object.keys(state.habitLog[h.id] || {}).length, 0);
+  else free = state.tasks.filter(t => t.week === W && t.done && (!t.role || !roleById(t.role))).length
+    + (state.habits || []).filter(h => !h.role || !roleById(h.role)).reduce((a, h) => a + habitWeek(h, W).done.length, 0);
+  return { rows, free };
+}
 function viewRoles() {
   if (ui.role && roleById(ui.role)) return viewRole(roleById(ui.role));
-  const roles = state.roles || [], W = weekOf(today());
-  let h = `<div class="stack"><div class="day-head"><h2>Ролі</h2>${roles.length ? `<button class="btn" data-a="role-new">+ Роль</button>` : ''}</div>`;
-  if (!roles.length) return h + `<section class="card stack" style="gap:14px">
-      <div class="chain"><div><b>Роль</b><i>Водій</i></div><div><b>Ціль</b><i>Права до 1 березня</i></div><div><b>Справи</b><i>Тест з ПДР</i></div></div>
-      ${roleForm(0)}</section></div>`;
-  h += `<div class="grid">${roles.map(r => {
-    const wk = roleWeek(r.id, W), pct = wk.planned ? Math.round(wk.done / wk.planned * 100) : 0;
-    const gs = activeGoals(r.id).sort((a, b) => a.deadline.localeCompare(b.deadline));
-    return `<button class="card role-card" data-a="role-open" data-id="${r.id}" type="button" style="--c:${roleColor(r.id) || 'var(--line)'}">
-      <div class="row" style="justify-content:space-between;gap:8px"><h3><span class="sdot" style="background:var(--c)"></span>${esc(r.name)}</h3><span class="sub">${wk.done}/${wk.planned}</span></div>
-      <p class="sub role-goal ${gs.length ? '' : 'muted'}">${gs.length ? `🎯 ${esc(gs[0].title)} · до ${fmtShort(gs[0].deadline)}${gs.length > 1 ? ` · +${gs.length - 1}` : ''}` : 'Без цілі'}</p>
-      <div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div></button>`;
-  }).join('')}</div>`;
-  return h + '</div>';
+  const roles = state.roles || [], span = ui.rolesSpan === 'all' ? 'all' : 'week', W = weekOf(today());
+  let h = `<div class="s-roles"><header class="s-h"><h1>Ролі</h1>${roles.length ? `<button class="rbtn" data-a="role-new" aria-label="Нова роль">+</button>` : ''}</header>`;
+  if (!roles.length) return h + `<section class="wcard"><div class="flat-form">${roleForm(0)}</div></section></div>`;
+  const { rows, free } = rolesSplit(span), total = rows.reduce((a, x) => a + x.done, 0) + free;
+  const segs = rows.filter(x => x.done).map(x => ({ c: roleColor(x.r.id) || 'var(--faint)', n: x.done, name: x.r.name }));
+  if (free) segs.push({ c: 'var(--line-strong)', n: free, name: 'Без ролі' });
+  h += `<section class="wcard sum">
+    <div class="seg2"><button class="${span === 'week' ? 'on' : ''}" data-a="roles-span" data-s="week">Тиждень</button><button class="${span === 'all' ? 'on' : ''}" data-a="roles-span" data-s="all">Весь час</button></div>
+    <p class="bign">${total}</p><p class="bigl">${plural(total, 'справа виконана', 'справи виконано', 'справ виконано')} ${span === 'all' ? 'за весь час' : 'цього тижня'}</p>
+    <div class="sbar">${total ? segs.map(s => `<i style="flex:${s.n};background:${s.c}" title="${esc(s.name)}: ${s.n}"></i>`).join('') : '<i style="flex:1;background:var(--line)"></i>'}</div>
+    ${total ? `<div class="sleg">${segs.map(s => `<span><i style="background:${s.c}"></i>${esc(s.name)} <b>${Math.round(s.n / total * 100)}%</b></span>`).join('')}</div>` : ''}
+  </section>`;
+  h += `<div class="rgrid">${rows.map(x => {
+    const g = activeGoals(x.r.id).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+    const pct = x.planned ? Math.round(x.wdone / x.planned * 100) : 0, quiet = !x.wdone && !x.planned;
+    return `<button class="rtile ${x.wdone ? '' : 'quiet'}" data-a="role-open" data-id="${x.r.id}" style="--c:${roleColor(x.r.id) || 'var(--faint)'}">
+      <span class="rtop"><span class="rav">${esc(x.r.name.trim()[0] || '?').toUpperCase()}</span><span class="rcount"><b>${x.wdone}</b>/${x.planned}</span></span>
+      <b class="rnm">${esc(x.r.name)}</b>
+      <span class="rgl">${g ? `${esc(g.title)} · до ${fmtShort(g.deadline)}` : 'Без цілі'}</span>
+      <span class="rpb"><i style="width:${pct}%"></i></span>
+      <span class="rst">${x.stars}${STAR} зароблено</span>
+    </button>`;
+  }).join('')}</div></div>`;
+  return h;
 }
 function openRoleSheet() { openSheet(`<h3 style="margin-bottom:12px">Нова роль</h3>${roleForm((state.roles || []).length)}`, '#rl-name'); }
 function viewRole(r) {
@@ -284,7 +307,7 @@ function viewRole(r) {
   const openTasks = state.tasks.filter(t => t.role === r.id && !t.done).sort((a, b) => (a.day || a.week) < (b.day || b.week) ? -1 : 1);
   const hs = activeHabits().filter(h => h.role === r.id);
   const ed = ui.editRole === r.id;
-  let h = `<div class="stack"><div><button class="link" data-a="role-back">← Ролі</button></div>`;
+  let h = `<div class="stack role5" style="--c:${roleColor(r.id) || 'var(--faint)'}"><div><button class="txt" data-a="role-back">← Усі ролі</button></div>`;
   h += ed ? `<form class="card stack" style="gap:12px" data-f="editrole" data-id="${r.id}">
       <label class="field"><span class="label">Роль</span><input type="text" id="re-name" value="${esc(r.name)}" maxlength="60"></label>
       <label class="field"><span class="label">Ким хочеш бути</span><textarea id="re-desc" rows="2">${esc(r.desc)}</textarea></label>

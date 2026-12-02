@@ -228,11 +228,11 @@ document.addEventListener('pointercancel', () => {
 /* ================= feedback ================= */
 function burst(el, n) {
   if (!el || n <= 0) return;
-  const r = el.getBoundingClientRect();
-  const b = document.createElement('span');
-  b.className = 'burst'; b.textContent = '+' + n + STAR;
-  b.style.left = (r.left + r.width / 2 - 18) + 'px'; b.style.top = (r.top - 6) + 'px';
-  document.body.appendChild(b); setTimeout(() => b.remove(), 1000);
+  const r = el.getBoundingClientRect(), b = document.createElement('span');
+  b.className = 'burst'; b.innerHTML = `${STAR_SVG}<b>+${n}</b>`;
+  b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + r.height / 2) + 'px';
+  document.body.appendChild(b); setTimeout(() => b.remove(), 900);
+  const w = document.querySelector('.wallet'); if (w) { w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }
 }
 function arm(key) {
   if (ui.armed[key]) { delete ui.armed[key]; return true; }
@@ -323,6 +323,8 @@ document.addEventListener('click', async e => {
     case 'settoday': task.day = T; task.week = weekOf(T); return commit();
     case 'go': return goTab(b.dataset.tab);
     case 'role-new': return openRoleSheet();
+    case 'roles-span': ui.rolesSpan = b.dataset.s; return render();
+    case 'fab': return openQuickAdd(today(), null);
     case 'hide-prof-tip': state.profileTipHidden = true; return commit();
     case 'acct': return goTab('profile');
     case 'lucky': {
