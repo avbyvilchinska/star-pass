@@ -1422,6 +1422,10 @@ const CLOUD = !!(CFG.apiKey && CFG.projectId && !String(CFG.apiKey).includes('В
 const DEVICE = uid() + uid();
 let state = emptyState();
 let loaded = false, fb = null, account = null, unwatch = null;
+let guest = false;
+try { guest = CLOUD && localStorage.getItem(LKEY + ':guest') === '1'; } catch (e) {}
+const isLocal = () => !CLOUD || guest;
+function setGuest(on) { guest = on; try { if (on) localStorage.setItem(LKEY + ':guest', '1'); else localStorage.removeItem(LKEY + ':guest'); } catch (e) {} }
 let lastSaved = null, rev = 0, pending = 0, saveTimer = null;
 let ui = { tab: 'today', week: weekOf(today()), armed: {}, gate: 'loading', authMode: 'register', authMsg: '', authErr: '', pendingImport: null, editPrice: null, onb: null };
 try { const t = localStorage.getItem(LKEY + ':tab'); if (['today', 'week', 'calendar', 'roles', 'rewards', 'profile'].includes(t)) ui.tab = t; } catch (e) {}
@@ -1472,7 +1476,12 @@ async function fetchRemote(data) {
 async function openAccount() {
   showGate('loading');
   const snap = await fb.fs.getDoc(mainRef());
-  if (!snap.exists()) { state = emptyState(); startOnboarding(); return; }
+  if (!snap.exists()) {
+    const l = ui.fromGuest ? readLocal() : null; ui.fromGuest = false;
+    if (l && l.onboarded) { adoptState(l); toast('Прогрес із гостьового режиму перенесено в акаунт'); return; }
+    state = emptyState(); startOnboarding(); return;
+  }
+  ui.fromGuest = false;
   const changed = await fetchRemote(snap.data());
   if (!state.onboarded) { startOnboarding(); return; }
   startApp(changed);
@@ -1496,7 +1505,7 @@ function persist() {
 }
 function flush() {
   clearTimeout(saveTimer); saveTimer = null;
-  if (!CLOUD) {
+  if (isLocal()) {
     try { localStorage.setItem(LKEY, JSON.stringify(state)); setSave('Лише в цьому браузері'); } catch (e) { setSave('Не збереглося'); }
     return;
   }
@@ -1813,12 +1822,14 @@ function viewRewards() {
 
 /* ================= profile ================= */
 function viewProfile() {
-  const T = today(), minimalNow = state.minimal.find(p => T >= p.from && T <= p.to), loc = CLOUD ? readLocal() : null;
+  const T = today(), minimalNow = state.minimal.find(p => T >= p.from && T <= p.to), loc = CLOUD && !guest ? readLocal() : null;
   const pw = CLOUD && account && (account.providerData || []).some(p => p.providerId === 'password');
   let h = `<div class="stack"><header class="s-h"><div><small class="br">[ налаштування ]</small><h1>Профіль</h1></div></header>`;
   h += CLOUD && account ? `<section class="card stack" style="gap:12px"><div class="row"><span class="av big-av">${esc((account.email || account.displayName || '?')[0].toUpperCase())}</span><div style="min-width:0;flex:1"><b class="ell" style="display:block">${esc(account.displayName || account.email)}</b>
       <p class="sub" style="margin:0">${esc(account.displayName ? account.email : (account.emailVerified || !pw ? 'Прогрес синхронізується' : 'Пошту не підтверджено'))}</p></div></div>
       <div class="row">${pw && !account.emailVerified ? '<button class="btn" data-a="verify">Підтвердити пошту</button>' : ''}${pw ? '<button class="btn" data-a="pwreset">Змінити пароль</button>' : ''}<button class="btn danger" data-a="logout">Вийти</button></div></section>`
+    : guest ? `<section class="card stack" style="gap:12px"><div><h3>Ти в гостьовому режимі</h3><p class="sub" style="margin:4px 0 0">Усе працює, але прогрес живе лише в цьому браузері. Створи акаунт — і він збережеться та перенесеться на інші пристрої.</p></div>
+      <div class="row"><button class="btn primary" data-a="guest-signup">Створити акаунт</button><button class="btn ghost" data-a="guest-exit">Вийти</button></div></section>`
     : `<section class="card"><p class="sub" style="margin:0">Прогрес зберігається лише в цьому браузері.</p></section>`;
   h += `<section class="card stack" style="gap:10px"><h3>Правила гри</h3>
     <div class="auth-tabs seg"><button class="${state.mode !== 'hard' ? 'on' : ''}" data-a="set-mode" data-m="basic">Базовий</button><button class="${state.mode === 'hard' ? 'on' : ''}" data-a="set-mode" data-m="hard">Важкий</button></div>
@@ -2638,7 +2649,7 @@ function landing() {
     <section class="hero"><div>
       <h1>Ким ти хочеш <em>стати?</em></h1>
       <p>Обери свої ролі, постав цілі й плануй тиждень. За кожну справу — зірки, за зірки — винагорода, яку ти сам собі обрав.</p>
-      <div class="land-cta"><button class="btn primary big" data-g="auth" data-m="register">Почати безкоштовно</button></div>
+      <div class="land-cta"><button class="btn primary big" data-g="auth" data-m="register">Почати безкоштовно</button><button class="btn big" data-g="guest">Спробувати без акаунта</button></div>
       <p class="sub" style="margin-top:12px">+5${STAR} на старт</p></div>
       <div class="hero-demo" aria-hidden="true">
         <div class="mock"><span class="label">Роль</span><div class="mock-t"><span class="sdot" style="background:var(--s1)"></span>Спортсмен</div><p class="sub" style="margin:2px 0 8px">🎯 Пробігти 10 км · до березня</p><div class="bar"><i style="width:60%"></i></div></div>
@@ -2646,7 +2657,7 @@ function landing() {
         <div class="mock"><span class="label">Винагорода</span><div class="mock-t">Кіно з друзями</div><div class="bar"><i style="width:78%"></i></div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="num">31 / 40${STAR}</span><span class="hint">≈ 2 дні</span></div></div>
       </div></section>
     <section class="flow">${[['Роль', 'ким хочеш бути'], ['Ціль', 'що і до коли'], ['Тиждень', 'план справ'], ['Сьогодні', '3 справи'], ['Зірки', 'за кожну'], ['Винагорода', 'твоя']].map(([a, b], i) => `<div><span class="step-n">0${i + 1}</span><b>${a}</b><span class="sub">${b}</span></div>`).join('')}</section>
-    <div class="land-cta" style="justify-content:center;margin-top:28px"><button class="btn primary big" data-g="auth" data-m="register">Почати</button></div>
+    <div class="land-cta" style="justify-content:center;margin-top:28px"><button class="btn primary big" data-g="auth" data-m="register">Почати</button><button class="btn big" data-g="guest">Без акаунта</button></div>
     <p class="land-foot">Зоряний шлях</p></div>`;
 }
 function authView() {
@@ -2662,12 +2673,13 @@ function authView() {
       <p class="err" id="auth-err" role="alert">${esc(ui.authErr)}</p><p class="ok">${esc(ui.authMsg)}</p>
       <button class="btn primary big" type="submit" id="auth-submit">${m === 'login' ? 'Увійти' : m === 'register' ? 'Створити акаунт' : 'Надіслати лист'}</button>
     </form>
+    ${m !== 'reset' ? '<button class="link" data-g="guest">Продовжити без акаунта →</button>' : ''}
     ${m === 'login' ? '<button class="link" data-g="mode-auth" data-m="reset">Забув пароль?</button>' : m === 'reset' ? '<button class="link" data-g="mode-auth" data-m="login">← До входу</button>' : ''}
   </div></div>`;
 }
 const ROLE_PRESETS = ['Студент', 'Спортсмен', 'Друг', 'Професіонал', 'Сімʼянин', 'Творець', 'Здорова людина', 'Читач'];
 function startOnboarding() {
-  ui.onb = { step: 1, roles: [], roleCustom: '', picks: ['coffee'], custom: '', customCost: 30, tasks: ['', '', ''], troles: [0, 0, 0] };
+  ui.onb = { step: 1, roles: [], roleCustom: '', picks: ['coffee'], custom: '', customCost: 30, tasks: [''], troles: [0], stars: ['easy'] };
   showGate('onboard');
 }
 function onboardView() {
@@ -2675,7 +2687,7 @@ function onboardView() {
   const head = `<div class="row" style="justify-content:space-between"><div class="gate-brand">${LOGO}<span>Зоряний шлях</span></div>${dots}</div>`;
   let body = '';
   if (o.step === 1) {
-    const loc = CLOUD ? readLocal() : null, extra = o.roles.filter(r => !ROLE_PRESETS.includes(r));
+    const loc = CLOUD && !guest ? readLocal() : null, extra = o.roles.filter(r => !ROLE_PRESETS.includes(r));
     body = `<div><h2>Ким ти хочеш бути?</h2><p class="sub">Обери 1–3 ролі. Решту додаси потім.</p></div>
       <div class="pick roles-pick">${[...ROLE_PRESETS, ...extra].map(r => `<button type="button" class="${o.roles.includes(r) ? 'on' : ''}" data-g="onb-role" data-k="${esc(r)}"><span>${esc(r)}</span></button>`).join('')}</div>
       <form class="row" data-g-form="onb-role-add" style="flex-wrap:nowrap"><input type="text" id="onb-role-c" placeholder="Своя роль" maxlength="40" style="flex:1;min-width:0" aria-label="Своя роль"><button class="btn" type="submit">+</button></form>
@@ -2689,10 +2701,10 @@ function onboardView() {
       <div class="row" style="justify-content:space-between"><button class="btn ghost" data-g="onb-back">Назад</button><button class="btn primary big" data-g="onb-next">Далі</button></div>`;
   } else {
     const ph = ['Пробіжка 20 хв', '10 сторінок книги', 'Розібрати конспект'];
-    body = `<div><h2>3 справи на сьогодні</h2><p class="sub">Виконаєш — день зараховано, +2${STAR}.</p></div>
-      <div class="stack" style="gap:10px">${[0, 1, 2].map(i => `<div class="onb-task"><input type="text" id="onb-t${i}" value="${esc(o.tasks[i])}" placeholder="${ph[i]}" aria-label="Справа ${i + 1}">
+    body = `<div><h2>Справи на сьогодні</h2><p class="sub">Почни хоча б з однієї. Решту додаси тут або потім.</p></div>
+      <div class="stack" style="gap:10px">${o.tasks.map((_, i) => `<div class="onb-task"><input type="text" id="onb-t${i}" value="${esc(o.tasks[i])}" placeholder="${ph[i % 3]}" aria-label="Справа ${i + 1}">
         <div class="row" style="gap:6px;flex-wrap:nowrap"><select id="onb-r${i}" aria-label="Роль">${o.roles.map((r, k) => `<option value="${k}" ${k === (o.troles[i] || 0) ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
-        <select id="onb-s${i}" aria-label="Складність">${Object.entries(DIFF).map(([k, d]) => `<option value="${k}" ${k === ((o.stars || [])[i] || (i === 1 ? 'med' : 'easy')) ? 'selected' : ''}>${d.name} · ${d.stars}${STAR}</option>`).join('')}</select></div></div>`).join('')}</div>
+        <select id="onb-s${i}" aria-label="Складність">${Object.entries(DIFF).map(([k, d]) => `<option value="${k}" ${k === ((o.stars || [])[i] || 'easy') ? 'selected' : ''}>${d.name} · ${d.stars}${STAR}</option>`).join('')}</select></div></div>`).join('')}${o.tasks.length < 7 ? `<button type="button" class="btn ghost" data-g="onb-task-add" style="align-self:flex-start">+ Додати ще справу</button>` : ''}</div>
       <p class="err" id="onb-err"></p>
       <div class="row" style="justify-content:space-between"><button class="btn ghost" data-g="onb-back">Назад</button><button class="btn star big" data-g="onb-finish">Почати · +5${STAR}</button></div>`;
   }
@@ -2714,7 +2726,7 @@ function renderGate() {
 function saveOnbInputs() {
   const o = ui.onb, v = id => document.getElementById(id);
   if (v('onb-custom')) { o.custom = v('onb-custom').value.trim(); o.customCost = Math.max(1, parseInt(v('onb-custom-cost').value, 10) || 30); }
-  if (v('onb-t0')) { o.tasks = [0, 1, 2].map(i => v('onb-t' + i).value.trim()); o.stars = [0, 1, 2].map(i => v('onb-s' + i).value); o.troles = [0, 1, 2].map(i => +v('onb-r' + i).value || 0); }
+  if (v('onb-t0')) { const n = o.tasks.map((_, i) => i); o.tasks = n.map(i => v('onb-t' + i).value.trim()); o.stars = n.map(i => v('onb-s' + i).value); o.troles = n.map(i => +v('onb-r' + i).value || 0); }
 }
 function finishOnboarding() {
   saveOnbInputs();
@@ -2748,7 +2760,7 @@ function startApp(changed) {
   if (!state.mode) { state.mode = 'basic'; changed = true; }
   watchRemote();
   showApp();
-  setSave(!CLOUD ? 'Лише в цьому браузері' : pending ? 'Зберігаю…' : 'Збережено');
+  setSave(isLocal() ? 'Лише в цьому браузері' : pending ? 'Зберігаю…' : 'Збережено');
   if (changed) persist();
   const p = checkInactivity();
   if (p) { render(); openPenalty(p); }
@@ -2908,6 +2920,7 @@ document.addEventListener('click', async e => {
     const k = g.dataset.g;
     if (k === 'auth' || k === 'mode-auth') { ui.authMode = g.dataset.m; ui.authErr = ''; ui.authMsg = ''; const em = document.getElementById('auth-email'); if (em) ui.lastEmail = em.value.trim(); showGate('auth'); }
     else if (k === 'landing') showGate('landing');
+    else if (k === 'guest') { setGuest(true); enterLocal(); }
     else if (k === 'google') { ui.authErr = ''; await googleSignIn(); }
     else if (k === 'showpw') { const p = document.getElementById('auth-pass'); p.type = p.type === 'password' ? 'text' : 'password'; g.textContent = p.type === 'password' ? 'показати' : 'сховати'; }
     else if (k === 'logout') { if (fb) fb.auth.signOut(fb.au); }
@@ -2918,6 +2931,7 @@ document.addEventListener('click', async e => {
       if (o.step === 2 && !o.picks.length && !o.custom) { toast('Обери хоча б одну винагороду'); return; }
       o.step++; renderGate();
     }
+    else if (k === 'onb-task-add') { saveOnbInputs(); const o = ui.onb; o.tasks.push(''); o.stars.push('easy'); o.troles.push(o.troles[0] || 0); renderGate(); const el = document.getElementById('onb-t' + (o.tasks.length - 1)); if (el) el.focus(); }
     else if (k === 'onb-back') { saveOnbInputs(); ui.onb.step--; renderGate(); }
     else if (k === 'onb-pick') { saveOnbInputs(); const o = ui.onb, i = o.picks.indexOf(g.dataset.k); if (i >= 0) o.picks.splice(i, 1); else if (o.picks.length < 3) o.picks.push(g.dataset.k); else toast('Максимум 3 — решту додаси потім'); renderGate(); }
     else if (k === 'onb-role') { const o = ui.onb, r = g.dataset.k, i = o.roles.indexOf(r); if (i >= 0) o.roles.splice(i, 1); else if (o.roles.length < 3) o.roles.push(r); else toast('Максимум 3 — решту додаси потім'); renderGate(); }
@@ -2988,6 +3002,8 @@ document.addEventListener('click', async e => {
     case 'set-mode': if (state.mode !== b.dataset.m) { state.mode = b.dataset.m; commit(); toast(state.mode === 'hard' ? 'Режим: важкий — тільки ти і твоя дисципліна' : 'Режим: базовий'); } return;
     case 'verify': try { await fb.auth.sendEmailVerification(account); toast('Лист надіслано на ' + account.email); } catch (er) { toast(authError(er)); } return;
     case 'pwreset': try { await fb.auth.sendPasswordResetEmail(fb.au, account.email); toast('Посилання для зміни пароля надіслано на ' + account.email); } catch (er) { toast(authError(er)); } return;
+    case 'guest-signup': if (saveTimer) flush(); loaded = false; ui.fromGuest = true; setGuest(false); ui.authMode = 'register'; ui.authErr = ''; ui.authMsg = ''; ui.tab = 'today'; showGate('auth'); return;
+    case 'guest-exit': if (saveTimer) flush(); loaded = false; setGuest(false); ui.tab = 'today'; state = emptyState(); showGate('landing'); return;
     case 'logout': if (saveTimer) flush(); ui.tab = 'today'; await fb.auth.signOut(fb.au); return;
     case 'export': return exportBackup();
     case 'imp-yes': state = ui.pendingImport; state.onboarded = true; if (!state.mode) state.mode = 'basic'; ui.pendingImport = null; commit(); toast('Дані відновлено з файлу'); return;
@@ -3252,13 +3268,14 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (loaded && !document.getElementById('app').hidden && !drag && document.getElementById('sheet').hidden && ui.tab === 'calendar') render(); }, 5 * 60 * 1000);
 
 /* ================= boot ================= */
+function enterLocal() {
+  const l = readLocal();
+  if (!l || !l.onboarded) { state = emptyState(); startOnboarding(); return; }
+  let raw = null; try { raw = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
+  state = l; startApp(!raw || raw.v !== l.v);
+}
 async function boot() {
-  if (!CLOUD) {
-    const l = readLocal();
-    if (!l || !l.onboarded) { state = emptyState(); startOnboarding(); return; }
-    let raw = null; try { raw = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
-    state = l; startApp(!raw || raw.v !== l.v); return;
-  }
+  if (!CLOUD) { enterLocal(); return; }
   showGate('loading');
   try { await loadFirebase(); }
   catch (e) { ui.authErr = 'Не вдалося завантажити Firebase. Перевір інтернет і онови сторінку.'; showGate('error'); return; }
@@ -3266,7 +3283,8 @@ async function boot() {
   fb.auth.onAuthStateChanged(fb.au, async user => {
     if (unwatch) { unwatch(); unwatch = null; }
     account = user; loaded = false; lastSaved = null; ui.authErr = ''; closeSheet();
-    if (!user) { state = emptyState(); showGate('landing'); return; }
+    if (!user) { if (guest) { enterLocal(); return; } state = emptyState(); showGate('landing'); return; }
+    if (guest) { if (saveTimer) flush(); setGuest(false); }
     try { await openAccount(); } catch (e) { ui.authErr = authError(e); showGate('error'); }
   });
 }
