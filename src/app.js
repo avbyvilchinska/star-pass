@@ -325,6 +325,11 @@ document.addEventListener('click', async e => {
     case 'role-new': return openRoleSheet();
     case 'roles-span': ui.rolesSpan = b.dataset.s; return render();
     case 'fab': return openQuickAdd(today(), null);
+    case 'goal-open': { const g = goalById(id); if (!g) return; ui.tab = 'roles'; ui.role = g.role; ui.editRole = null; render(); window.scrollTo({ top: 0 }); return; }
+    case 'goal-new-any': { const rs = state.roles || []; if (!rs.length) { toast('Спершу створи роль — ціль належить ролі'); return goTab('roles'); } return openGoalSheet(null, rs.length === 1 ? rs[0].id : null); }
+    case 'rw-add': ui.rwAdd = !ui.rwAdd; return render(ui.rwAdd ? 'rw-name' : null);
+    case 'rw-open': ui.rwOpen = ui.rwOpen === id ? null : id; ui.editPrice = null; return render();
+    case 'pick-emoji': { const inp = document.getElementById(b.dataset.for); if (inp) inp.value = b.dataset.e; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
     case 'hide-prof-tip': state.profileTipHidden = true; return commit();
     case 'acct': return goTab('profile');
     case 'lucky': {
@@ -496,23 +501,23 @@ document.addEventListener('submit', e => {
       const data = { title, deadline, target: tg > 0 ? tg : null, reward: val('gl-reward') };
       const g = f.dataset.id && goalById(f.dataset.id);
       if (g) { Object.assign(g, data); if (g.closed && deadline >= T) g.closed = false; }
-      else state.goals.push({ id: uid(), role: f.dataset.role, createdAt: T, doneAt: null, closed: false, ...data });
-      closeSheet(); commit(); if (!g) toast('Ціль додано. Тепер її можна вибрати для справ цієї ролі'); return;
+      else { const rid = f.dataset.role || val('gl-role'); if (!roleById(rid)) { toast('Обери роль'); return; } state.goals.push({ id: uid(), role: rid, createdAt: T, doneAt: null, closed: false, ...data }); }
+      closeSheet(); commit(); if (!g) toast('Ціль додано. Обирай її для справ цієї ролі'); return;
     }
     case 'addrole': {
       const name = val('rl-name'); if (!name) { document.getElementById('rl-name').focus(); return; }
-      const r = { id: uid(), name, desc: val('rl-desc'), goal: val('rl-goal'), c: readColor('rl-c', state.roles.length % 8), createdAt: T };
+      const r = { id: uid(), name, desc: val('rl-desc'), goal: val('rl-goal'), c: readColor('rl-c', state.roles.length % 8), e: readEmoji('rl-e'), createdAt: T };
       state.roles.push(r); ui.role = r.id; ui.tab = 'roles'; closeSheet(); commit(); window.scrollTo({ top: 0 }); toast(`Роль «${name}» створено`); return;
     }
     case 'editrole': {
       const r = roleById(f.dataset.id); if (!r) return;
-      r.name = val('re-name') || r.name; r.desc = val('re-desc'); r.goal = val('re-goal'); r.c = readColor('re-c', r.c); ui.editRole = null; return commit();
+      r.name = val('re-name') || r.name; r.desc = val('re-desc'); r.goal = val('re-goal'); r.c = readColor('re-c', r.c); r.e = readEmoji('re-e'); ui.editRole = null; return commit();
     }
     case 'addweek': { const text = val('week-text'); if (!text) return; state.tasks.push(newTask({ text, week: ui.week, ...readStars('week-stars') })); persist(); render('week-text'); return; }
     case 'addrw': {
       const name = val('rw-name'); if (!name) return;
-      const r = { id: uid(), name, cost: Math.max(1, num('rw-cost', 25)), createdAt: T, lockedUntil: addDays(T, 7) };
-      state.rewards.push(r); if (!state.mainReward) state.mainReward = r.id; commit(); return;
+      const r = { id: uid(), name, cost: Math.max(1, num('rw-cost', 25)), e: readEmoji('rw-e'), createdAt: T, lockedUntil: addDays(T, 7) };
+      state.rewards.push(r); if (!state.mainReward) state.mainReward = r.id; ui.rwAdd = false; commit(); toast(`«${name}» додано`); return;
     }
     case 'price': {
       const r = state.rewards.find(x => x.id === f.dataset.id), n = Math.max(1, num('price-' + r.id, r.cost));

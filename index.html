@@ -8,7 +8,7 @@
 <title>Зоряний шлях</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E59B00' d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&family=Manrope:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}
@@ -912,6 +912,286 @@ body{background:var(--bg);font-size:16px}
 .fab,.rbtn,.seg2 button.on,.tic{background:var(--fg);color:var(--bg)}
 .tic svg,.sck svg{stroke:var(--bg)}
 .tile.on .tic{color:#fff}.tile.on .tic svg{stroke:#fff}
+
+/* =====================================================================
+   v8 — власна мова «Зоряного шляху»: navy #16224F, стрічка стану,
+   речення-підсумок дня, мітки в [дужках], емодзі ролей.
+   ===================================================================== */
+:root{--navy:#16224F;--navy-2:#22316B;--navy-soft:#E8EBF5;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--navy:#2A3A7A;--navy-2:#3A4C94;--navy-soft:#1C2340}}
+:root[data-theme="dark"]{--navy:#2A3A7A;--navy-2:#3A4C94;--navy-soft:#1C2340}
+
+/* шапка: бренд + профіль, під ними navy-стрічка */
+.top-in{flex-wrap:wrap;row-gap:12px}
+.brand{font-weight:800;letter-spacing:-.02em}
+.brand svg{fill:var(--navy)}
+.strip{order:5;flex-basis:100%;display:flex;align-items:center;gap:6px 18px;background:var(--navy);color:#C9D0EA;border-radius:12px;padding:9px 14px;font-family:var(--f-mono);font-size:.8rem;font-weight:500;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip b{color:#fff;font-weight:600}
+.strip .pill{background:none!important;box-shadow:none;padding:0!important;gap:5px;color:#fff}
+.strip .pill b{font-family:var(--f-mono)!important;font-size:.85rem!important;color:#fff}
+.strip .pill em{font-style:normal;color:#C9D0EA;font-size:.8rem}
+.strip .flame svg{width:14px;height:14px;fill:#8F9AC4}.strip .flame.on svg{fill:#FF8A3D}
+.strip .wallet svg{width:14px;height:14px;fill:#F2B632!important}
+.strip>span{display:inline-flex;gap:5px}
+.strip>span:empty{display:none}
+.strip>*+*{position:relative}
+.greet,.chips{display:none!important}
+.tab[aria-selected="true"]{color:var(--navy)}
+
+/* мітки в дужках */
+.br{font-family:var(--f-mono);font-size:.74rem!important;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+
+/* речення-підсумок дня */
+.lede{margin:6px 4px 22px;font-weight:300;font-size:2rem;line-height:1.15;letter-spacing:-.035em;color:var(--faint);max-width:22ch}
+.lede b{font-weight:600;color:var(--fg)}
+.lede svg{width:.8em;height:.8em;fill:var(--star)}
+
+/* календар */
+.wd{position:relative;padding-bottom:14px}
+.wd>i{position:absolute;bottom:6px;width:4px;height:4px;border-radius:50%;background:transparent}
+.wd>i.on{background:var(--navy)}
+.wd.now{background:var(--navy);box-shadow:none;color:#C9D0EA}
+.wd.now b{color:#fff}
+.wd.now>i.on{background:#fff}
+.wd.cr b svg{stroke:var(--navy)}
+.wd.now.cr b svg{stroke:#fff}
+
+/* картки */
+.hc{border-radius:22px}
+.hc .bigc{font-size:3.4rem;font-weight:700;letter-spacing:-.05em;line-height:1;margin-top:12px}
+.hc .bigc span{color:var(--faint);font-weight:500;font-size:.5em}
+.hc .dots i.on{background:var(--navy)}
+.hc.dark{background:var(--navy)}
+.hc.dark .br,.hc.dark p{color:#AEB7DA}
+.pbtn{border-radius:12px}
+.pbtn.inv{color:var(--navy)}
+.fab,.rbtn,.seg2 button.on{background:var(--navy);color:#fff}
+.fab,.rbtn{border-radius:18px}
+.tic{background:var(--navy);color:#fff}
+.tic svg{stroke:#fff}
+.sr.done .sck{background:var(--navy);border-color:var(--navy)}
+.sck svg{stroke:#fff}
+.spill{background:var(--navy);color:#fff;border-radius:10px}
+.slist,.tile,.rtile,.wcard{border-radius:22px}
+.re{font-size:.95rem;line-height:1}
+.re-big{margin-right:8px}
+
+/* ролі */
+.s-h .br{display:block;margin:0 0 4px 2px}
+.s-h h1{font-weight:800;letter-spacing:-.04em}
+.rav.emo{background:color-mix(in srgb,var(--c) 14%,var(--surface));font-size:1.6rem}
+.rtile.quiet .rav.emo{filter:grayscale(.6);opacity:.75}
+
+/* вибір емодзі */
+.emf{display:flex;flex-direction:column;gap:8px}
+.em-in{width:72px!important;font-size:1.4rem;text-align:center}
+.em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
+.em-grid button{height:38px;border:0;border-radius:10px;background:var(--surface-2);font-size:1.25rem;padding:0}
+.em-grid button.on{background:var(--navy-soft);box-shadow:0 0 0 2px var(--navy)}
+
+@media (max-width:640px){
+  .top-in{display:flex;justify-content:space-between;padding:14px 16px 4px}
+  .brand{display:flex}
+  .strip{font-size:.74rem;gap:6px 14px;padding:8px 12px}
+  .lede{font-size:1.6rem;margin-bottom:18px}
+  .hc .bigc{font-size:2.9rem}
+  .tab[aria-selected="true"]{background:var(--navy-soft)}
+}
+.tic.emo{background:var(--navy-soft);font-size:1.7rem}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#fff}}
+:root[data-theme="dark"] .tab[aria-selected="true"]{color:#fff}
+
+/* =====================================================================
+   v9 — фінальна система: сіре тло, білі плашки, navy #16224F,
+   цифри Manrope, мітки в [дужках], емодзі ролей і винагород.
+   ===================================================================== */
+:root{--f-numx:"Manrope","Onest",system-ui,sans-serif}
+.mn{font-family:var(--f-numx);font-weight:800;letter-spacing:-.03em;font-variant-numeric:normal}
+.mn i{font-style:normal;font-weight:700;color:var(--faint);font-size:.55em;letter-spacing:0}
+
+/* шапка: сіра «пігулка» з вогником і зірками */
+.top-in{flex-wrap:nowrap}
+.chips{display:flex!important;margin-left:auto;background:#E6E6EB;border-radius:999px;padding:0 4px;box-shadow:none;gap:0}
+.chips .pill{background:none!important;box-shadow:none;padding:8px 10px!important}
+.chips .pill b{font-family:var(--f-numx)!important;font-weight:800!important;font-size:.98rem!important;color:var(--fg)}
+.chips .flame svg{width:15px;height:15px;fill:#A9A9B0}.chips .flame.on svg{fill:var(--flame)}
+.chips .wallet svg{width:15px;height:15px;fill:var(--star)!important}
+.acct{margin-left:8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chips{background:var(--surface-2)}}
+:root[data-theme="dark"] .chips{background:var(--surface-2)}
+
+/* спільне */
+.v9{max-width:880px}
+.v9 .card{background:var(--surface);border:0;border-radius:22px;box-shadow:none}
+.v9 .note{border-radius:18px}
+.s-h{align-items:flex-end}
+.s-h h1{font-size:2.2rem}
+.s-h .txt{display:block;margin-top:4px}
+.rnd{width:42px;height:42px;border-radius:50%;border:0;background:var(--surface);color:var(--fg);font-size:1.3rem;display:grid;place-items:center;padding:0;flex:none}
+.rnd.solid{background:var(--navy);color:#fff;width:34px;height:34px;font-size:1.2rem}
+.wnav{display:flex;gap:8px}
+.seg2.wide{display:flex;width:100%;margin:0 0 4px;background:#E6E6EB}
+.seg2.wide button{flex:1;padding:10px 0}
+.seg2.sm{padding:3px}.seg2.sm button{padding:6px 12px;font-size:.82rem}
+.seg2 button{cursor:pointer}
+.pill-btn{flex:none;border:0;background:var(--navy);color:#fff;border-radius:999px;padding:9px 16px;font-weight:600;font-size:.88rem;white-space:nowrap}
+.pill-btn.light{background:var(--surface);color:var(--fg);padding:7px 12px;font-size:.82rem}
+.pill-btn.gold{background:var(--star);color:#1B1712}
+.fab,.rbtn{border-radius:50%!important}
+.sec>header{align-items:center}
+
+/* ---------- Сьогодні: цілі ---------- */
+.gcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:none}
+.gcar::-webkit-scrollbar{display:none}
+.gt{flex:0 0 238px;scroll-snap-align:start;border:0;border-radius:24px;padding:16px;min-height:200px;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:var(--surface);color:var(--fg);gap:2px;transition:transform .15s}
+.gt:active{transform:scale(.98)}
+.gt.navy{background:var(--navy);color:#fff}.gt.ink{background:#111113;color:#fff}
+.gt-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.gt-em{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;font-weight:700;background:var(--navy-soft);color:var(--navy)}
+.gt.navy .gt-em,.gt.ink .gt-em{background:rgba(255,255,255,.12);color:#fff}
+.gt.navy .br,.gt.ink .br{color:#AEB7DA}
+.gt.over .br{color:var(--flame)}
+.gt-t{font-weight:700;font-size:1.12rem;line-height:1.2;letter-spacing:-.02em}
+.gt-r{font-size:.82rem;color:var(--muted)}.gt.navy .gt-r,.gt.ink .gt-r{color:#AEB7DA}
+.gt-p{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:12px}
+.gt-p .mn{font-size:1.7rem}.gt.navy .gt-p .mn i,.gt.ink .gt-p .mn i{color:rgba(255,255,255,.5)}
+.gt-p small{font-size:.8rem;color:var(--muted)}.gt.navy .gt-p small,.gt.ink .gt-p small{color:#AEB7DA}
+.gt-bar{height:6px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden;display:block}
+.gt-bar i{display:block;height:100%;border-radius:6px;background:var(--navy)}
+.gt.navy .gt-bar,.gt.ink .gt-bar{background:rgba(255,255,255,.18)}.gt.navy .gt-bar i,.gt.ink .gt-bar i{background:#fff}
+.gt-rw{font-size:.82rem;font-weight:600;color:var(--star-ink);margin-top:10px}.gt.navy .gt-rw,.gt.ink .gt-rw{color:#F2B632}
+.gt-new{flex:0 0 96px;scroll-snap-align:start;border:1.5px dashed var(--line-strong);background:none;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:.84rem;text-align:center;padding:10px}
+.gt-new b{font-size:1.7rem;font-weight:300;color:var(--fg)}
+.gcar>.gt-new:only-child{flex:1 1 auto;min-height:120px;flex-direction:row;gap:10px}
+
+/* денна мета і винагорода */
+.dgoal{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:18px;padding:13px 16px;margin-top:14px;font-size:.9rem;color:var(--muted)}
+.dgoal b{color:var(--fg)}
+.dgoal .segs{display:flex;gap:4px;flex:none}
+.dgoal .segs i{width:26px;height:6px;border-radius:3px;background:var(--line);transition:background .3s}
+.dgoal .segs i.on{background:var(--navy)}
+.dgoal.ok .segs i{background:var(--star)}
+.rwline{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:18px;padding:10px 14px 10px 10px;margin-top:8px;width:100%;border:0;color:inherit;text-align:left}
+.rwline.empty{padding:14px 16px;color:var(--muted);font-size:.9rem}
+.rw-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;color:inherit;text-align:left}
+.rw-em{width:42px;height:42px;border-radius:50%;background:var(--navy-soft);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.rw-em.sm{width:36px;height:36px;font-size:1.05rem}
+.rw-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rw-tx b{font-weight:600;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rw-tx b em{font-style:normal;font-size:.7rem;font-weight:600;color:var(--navy);background:var(--navy-soft);border-radius:999px;padding:2px 7px;margin-left:4px;vertical-align:middle}
+.rw-tx small{font-size:.8rem;color:var(--muted)}
+.rw-bar{display:block;height:4px;border-radius:4px;background:var(--line);margin-top:5px;overflow:hidden;max-width:240px}
+.rw-bar i{display:block;height:100%;background:var(--star);border-radius:4px}
+.rw-n{font-size:1.15rem;flex:none}
+
+/* ---------- Тиждень ---------- */
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stats2>div{background:var(--surface);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.stats2 .mn{font-size:1.8rem}
+.stats2 .pb{display:block;height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
+.stats2 .pb i{display:block;height:100%;background:var(--navy)}.stats2 .pb.gold i{background:var(--star)}
+.nbc{padding:14px 16px}
+.nbf.addf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px}
+.nbf textarea{border:0;background:none;resize:none;min-height:34px;height:34px;padding:7px 0;font-size:.98rem;outline:none;box-shadow:none}
+.nbf .addf-opts{grid-column:1/-1;padding:4px 0 6px}
+.nbl{list-style:none;margin:6px 0 0;padding:0}
+.nbi{padding:4px 0 12px;border-bottom:1px solid var(--line)}.nbi:last-child{border:0;padding-bottom:2px}
+.nbi .sr{border:0;padding:10px 0 8px}
+.dch{display:flex;gap:5px;padding-left:40px}
+.dch button{flex:1;border:0;border-radius:9px;background:var(--bg);color:var(--muted);font-weight:600;font-size:.76rem;padding:7px 0}
+.dch button.now{background:var(--navy-soft);color:var(--navy)}
+.dch button:hover{background:var(--navy);color:#fff}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 6px 8px}
+.dh b{font-size:.98rem;font-weight:700}
+.dh b em{font-style:normal;background:var(--navy);color:#fff;font-size:.7rem;padding:2px 8px;border-radius:999px;margin-left:8px;font-weight:600;vertical-align:middle}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.v9 .hcard{background:var(--surface);border:0;border-radius:20px;padding:14px 16px;box-shadow:none}
+.v9 .hcard .hc-top b{font-weight:600}
+.v9 .hcard .days{gap:5px}
+.v9 .hcard .day{border:0;background:var(--bg);border-radius:9px;color:var(--muted);font-weight:600}
+.v9 .hcard .day.on{background:var(--navy);color:#fff}
+.v9 .hcard .day.today{box-shadow:0 0 0 1.5px var(--navy)}
+.v9 .hcard .bar{background:var(--line);height:5px;border-radius:5px}.v9 .hcard .bar i{background:var(--navy)}
+.wpool .ctask{border-radius:10px}
+.v9 .cal-scroll{background:var(--surface);border-radius:22px;border:0}
+.v9 .cal-h.today b{background:var(--navy);color:#fff}
+.v9 .now-line{background:var(--flame)}
+
+/* ---------- Ролі ---------- */
+.rtile.navy{background:var(--navy);color:#fff}
+.rtile.navy .rgl,.rtile.navy .rcount{color:#AEB7DA}.rtile.navy .rcount b{color:#fff}
+.rtile.navy .rav{background:rgba(255,255,255,.12);color:#fff}
+.rtile.navy .rpb{background:rgba(255,255,255,.18)}.rtile.navy .rpb i{background:#fff}
+.rtile.navy .rst{color:#F2B632}
+.rtile .rpb i{background:var(--navy)}
+.rcount .mn{font-size:1.45rem;color:var(--fg)}
+.sum .bign{font-size:3.8rem}
+.sleg span{gap:5px}
+.role5 .card{padding:16px 18px!important;border-radius:22px!important;background:var(--surface)!important;border:0!important;margin-bottom:12px}
+.role5 .goal-card{background:var(--bg)!important;border:0!important;border-radius:16px!important;padding:12px 14px!important}
+.role5 .goal-card .bar i{background:var(--navy)}
+.role5 h2{font-weight:800;letter-spacing:-.03em}
+
+/* ---------- Винагороди ---------- */
+.bal{background:var(--navy);color:#fff;border-radius:24px;padding:18px 18px 16px}
+.bal .br{color:#AEB7DA}
+.bal-n{margin:6px 0 0;display:flex;align-items:baseline;gap:6px}
+.bal-n .mn{font-size:3.6rem;line-height:1}
+.bal-n svg{width:28px;height:28px;fill:#F2B632}
+.bal-mr{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.bal-mr span{color:#AEB7DA;font-size:.8rem}
+.bal-bar{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}
+.bal-bar i{display:block;height:100%;background:#F2B632;border-radius:6px}
+.bal-ft{display:flex;justify-content:space-between;gap:10px;color:#AEB7DA;font-size:.8rem;margin:8px 0 0}
+.rw-form{margin-top:12px;padding:16px!important;display:flex;flex-direction:column;gap:12px}
+.rwl{padding:2px 14px}
+.rwi{border-bottom:1px solid var(--line)}.rwi:last-child{border:0}
+.rwi-row{display:flex;align-items:center;gap:10px;padding:12px 0}
+.rwi-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;color:inherit;text-align:left}
+.rwi-p{font-size:1.05rem;flex:none}
+.rwi-more{padding:0 0 14px 54px}
+.rwi-more .btn{font-size:.82rem;padding:7px 12px;border-radius:10px}
+.hist-d>summary{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px;list-style:none;cursor:pointer}
+.hist-d>summary::-webkit-details-marker{display:none}
+.hist-d>summary h2{margin:0}
+.hist-d>summary span{color:var(--muted);font-size:.88rem}
+.hist-d .sr .br{min-width:52px}
+.minus{color:var(--flame);font-weight:600;font-size:.88rem;flex:none}
+
+@media (max-width:640px){
+  .s-h h1{font-size:1.9rem}
+  .gt{flex-basis:78%}
+  .chips .pill{padding:7px 8px!important}
+  .brand span{font-size:.95rem}
+  .dch{padding-left:0}
+  .rwi-more{padding-left:0}
+  .stats2 .mn{font-size:1.6rem}
+  .hgrid{grid-template-columns:1fr}
+}
+.gcar{scroll-padding-inline:14px}
+.sb small{display:block;line-height:1.45}
+.sb small .rd{margin-right:4px;vertical-align:1px}
+.sleg em{font-style:normal}
+.bal-n svg{fill:#F2B632!important}
+.v9 .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.v9 .addf>.btn{background:var(--navy);border-color:var(--navy);color:#fff;border-radius:12px}
+.v9 .addf input[type=text]{border-radius:12px}
+.v9 .auth-tabs.seg{background:var(--bg)}
+.v9 .auth-tabs.seg button.on{background:var(--navy);color:#fff}
+.sb small .re{margin-right:4px}
+.gate-card .btn.primary,.land .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.pick button.on{border-color:var(--navy)!important;background:var(--navy-soft)!important;color:var(--navy)}
+.steps-dots i.on{background:var(--navy)}
+.gate-card{border:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.brand svg,.gate-brand svg{fill:var(--navy)}
+/* великі екрани: цілі — широкі прямокутники, по дві в ряд */
+@media (min-width:900px){
+  .gcar{margin:0;padding:2px 0 6px;scroll-padding-inline:0}
+  .gt{flex:0 0 calc(50% - 60px);min-height:176px;padding:20px 22px}
+  .gt-t{font-size:1.25rem}
+  .gt-new{flex:0 0 100px}
+}
 </style>
 <script src="config.js"></script>
 </head>
@@ -921,9 +1201,8 @@ body{background:var(--bg);font-size:16px}
 <header class="top">
   <div class="top-in">
     <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span>Зоряний шлях</span></div>
-    <div class="chips"><div class="pill flame" id="flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5s.9 3.1-1.4 6.1C10 10.3 7 12 7 16a5 5 0 0 0 10 0c0-2.3-1-3.9-1-3.9s2.5 1 2.5 4.4A6.5 6.5 0 0 1 5.5 16C5.5 9 13.5 7.8 13.5 1.5z"/></svg><b>0</b></div>
+    <div class="chips"><div class="pill flame" id="flame" title="Вогник: днів поспіль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5s.9 3.1-1.4 6.1C10 10.3 7 12 7 16a5 5 0 0 0 10 0c0-2.3-1-3.9-1-3.9s2.5 1 2.5 4.4A6.5 6.5 0 0 1 5.5 16C5.5 9 13.5 7.8 13.5 1.5z"/></svg><b>0</b></div>
     <div class="pill wallet" title="Зірки на рахунку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><b id="balance">0</b></div></div>
-    <div class="greet" id="greet"></div>
     <div class="save" id="save"></div>
     <button class="acct" id="acct" data-a="acct" aria-label="Профіль"><span class="av"></span><span></span></button>
   </div>
@@ -1299,8 +1578,7 @@ async function submitAuth() {
 /* ================= header ================= */
 function renderHeader() {
   document.getElementById('balance').textContent = C.balance;
-  const hr = new Date().getHours();
-  document.getElementById('greet').textContent = hr < 5 ? 'доброї ночі.' : hr < 12 ? 'доброго ранку.' : hr < 18 ? 'добрий день.' : hr < 23 ? 'добрий вечір.' : 'доброї ночі.';
+
   const fl = document.getElementById('flame');
   fl.classList.toggle('on', C.todayCredited);
   fl.querySelector('b').textContent = C.streak;
@@ -1315,6 +1593,7 @@ function renderHeader() {
 }
 
 /* ================= shared bits ================= */
+const roleMark = r => r && r.e ? r.e : esc(((r && r.name) || '?').trim()[0] || '?').toUpperCase();
 const TIPS = {
   flame: 'Вогник — скільки днів поспіль ти виконуєш денну мету. Кожні 7 днів +5★.',
   wallet: 'Зірки на рахунку. Заробляєш за справи — витрачаєш на винагороди.',
@@ -1394,7 +1673,7 @@ function lineChallenge(c, d) {
 }
 function sRow(t, opt = {}) {
   const r = t.role && roleById(t.role), g = t.goal && goalById(t.goal);
-  const sub = [t.time, r && `<span class="rd" style="--c:${roleColor(t.role) || 'var(--faint)'}"></span>${esc(r.name)}`, g && esc(g.title)].filter(Boolean).join(' · ');
+  const sub = [opt.dayTag && (t.day ? DOW_S[parse(t.day).getDay()] + ' ' + fmtShort(t.day) : 'без дня'), t.time, r && (r.e ? `<span class="re">${r.e}</span>${esc(r.name)}` : `<span class="rd" style="--c:${roleColor(t.role) || 'var(--faint)'}"></span>${esc(r.name)}`), g && esc(g.title)].filter(Boolean).join(' · ');
   return `<li class="sr ${t.done ? 'done' : ''}" style="--c:${colorOf(t)}">
     <button class="sck" data-a="task" data-id="${t.id}" aria-label="${t.done ? 'Зняти позначку' : 'Виконано'}">${CHECK}</button>
     <button class="sb" data-a="edit" data-id="${t.id}"><b>${esc(t.text)}</b>${sub ? `<small>${sub}</small>` : ''}</button>
@@ -1405,46 +1684,59 @@ function sTile(kind, x, d) {
   if (kind === 'h') {
     const i = habitWeek(x, weekOf(d)), on = !!(state.habitLog[x.id] || {})[d];
     return `<button class="tile ${on ? 'on' : ''}" style="--c:${habitColor(x)}" data-a="habit" data-id="${x.id}" data-d="${d}">
-      <span class="tic">${on ? CHECK : `<i>${esc(x.text.trim()[0] || '•').toUpperCase()}</i>`}</span><b>${esc(x.text)}</b><small>${i.done.length}/${i.need} за тиждень</small></button>`;
+      <span class="tic ${!on && roleById(x.role) && roleById(x.role).e ? 'emo' : ''}">${on ? CHECK : roleById(x.role) && roleById(x.role).e ? roleById(x.role).e : `<i>${esc(x.text.trim()[0] || '•').toUpperCase()}</i>`}</span><b>${esc(x.text)}</b><small>${i.done.length}/${i.need} за тиждень</small></button>`;
   }
   const on = !!x.checks[d];
   return `<button class="tile ${on ? 'on' : ''}" style="--c:var(--s4)" data-a="chday" data-id="${x.id}" data-d="${d}">
     <span class="tic">${on ? CHECK : `<i>${daysBetween(x.start, d) + 1}</i>`}</span><b>${esc(x.name)}</b><small>день ${daysBetween(x.start, d) + 1} з ${x.days}</small></button>`;
+}
+const goalPct = g => { const p = goalProg(g); return g.doneAt ? 100 : g.target ? Math.min(100, p.done / g.target * 100) : p.all ? p.done / p.all * 100 : 0; };
+function goalTile(g, k) {
+  const r = roleById(g.role), p = goalProg(g), pct = Math.round(goalPct(g)), n = daysBetween(today(), g.deadline);
+  const left = n < 0 ? 'термін минув' : n === 0 ? 'сьогодні' : n <= 45 ? `ще ${n} ${plural(n, 'день', 'дні', 'днів')}` : `до ${fmtShort(g.deadline)}`;
+  return `<button class="gt ${k === 0 ? 'navy' : k === 1 ? 'ink' : ''} ${n < 0 ? 'over' : ''}" data-a="goal-open" data-id="${g.id}">
+    <span class="gt-top"><span class="gt-em">${r ? roleMark(r) : '🎯'}</span><span class="br">[ ${left} ]</span></span>
+    <b class="gt-t">${esc(g.title)}</b><span class="gt-r">${r ? esc(r.name) : ''}</span>
+    <span class="gt-p"><span class="mn">${p.done}<i>/${g.target || p.all || 0}</i></span><small>${pct}%</small></span>
+    <span class="gt-bar"><i style="width:${pct}%"></i></span>
+    ${g.reward ? `<span class="gt-rw">🎁 ${esc(g.reward)}</span>` : ''}
+  </button>`;
+}
+function sHabit(h, d, w) {
+  const i = habitWeek(h, w), on = !!(d && (state.habitLog[h.id] || {})[d]), r = roleById(h.role);
+  const can = d && i.sched.includes(d) && d <= today();
+  return `<li class="sr ${on ? 'done' : ''}"><button class="sck" data-a="habit" data-id="${h.id}" data-d="${d || ''}" ${can ? '' : 'disabled'} aria-label="Відмітити">${CHECK}</button>
+    <button class="sb" data-a="habit-edit" data-id="${h.id}"><b>${esc(h.text)}</b><small>рутина · ${i.done.length}/${i.need} за тиждень${r ? ' · ' + roleMark(r) + ' ' + esc(r.name) : ''}</small></button><span class="sst">${i.c.stars}${STAR}</span></li>`;
 }
 function viewToday() {
   const T = today(), w = weekOf(T);
   const list = state.tasks.filter(t => t.day === T).sort((a, b) => (a.done - b.done) || ((a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : 0));
   const pool = state.tasks.filter(t => t.week === w && !t.day && !t.done);
   const active = state.challenges.filter(c => T >= c.start && T <= addDays(c.start, c.days - 1));
-  const hs = habitsOn(T), next = list.find(t => !t.done);
+  const hs = habitsOn(T);
   const mr = mainReward(), minimalNow = state.minimal.find(p => T >= p.from && T <= p.to), rep = repairState();
   const ok = C.todayCredited, bonus = minimalNow ? 1 : 2, n = Math.min(C.todayDone, C.goal), left = C.goal - n;
+  const goals = (state.goals || []).filter(g => !g.doneAt && !g.closed && roleById(g.role)).sort((a, b) => a.deadline.localeCompare(b.deadline));
   let h = `<div class="s-today">`;
-  // тиждень
-  h += `<div class="wk">${[...Array(7)].map((_, k) => { const d = addDays(w, k), dd = parse(d), cr = C.credited[d];
-    return `<div class="wd ${d === T ? 'now' : ''} ${d > T ? 'fut' : ''}"><span>${DOW_S[dd.getDay()]}</span><b>${cr ? CHECK : dd.getDate()}</b></div>`; }).join('')}</div>`;
+  h += `<div class="wk">${[...Array(7)].map((_, k) => { const d = addDays(w, k), dd = parse(d), cr = C.credited[d], has = state.tasks.some(t => t.day === d && !t.done);
+    return `<div class="wd ${d === T ? 'now' : ''} ${d > T ? 'fut' : ''} ${cr ? 'cr' : ''}"><span>${DOW_S[dd.getDay()]}</span><b>${cr ? CHECK : dd.getDate()}</b><i class="${has ? 'on' : ''}"></i></div>`; }).join('')}</div>`;
   h += carryNote();
-  if (rep === 'need') h += `<div class="note fire"><span class="grow">Учора вогник згас. Виконай мету і ще одну справу — він повернеться.</span></div>`;
+  if (rep === 'need') h += `<div class="note fire"><span class="grow">Учора вогник згас. Виконай денну мету і ще одну справу — він повернеться.</span></div>`;
   if (rep === 'ready') h += `<div class="note fire"><span class="grow">Можна повернути вогник.</span><button class="btn star" data-a="repair">Повернути</button></div>`;
   if (rep === 'used' || rep === 'hard') h += `<div class="note fire"><span class="grow">Учора вогник згас — починаємо нову серію.</span></div>`;
-  // дві головні картки
-  h += `<div class="duo">
-    <section class="hc">
-      <small>Денна мета</small>
-      <h3>${ok ? 'День<br>зараховано!' : `Ще ${left} ${plural(left, 'справа', 'справи', 'справ')}`}</h3>
-      <div class="dots">${[...Array(C.goal)].map((_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</div>
-      <p>${ok ? `+${bonus}${STAR} · вогник горить` : `і +${bonus}${STAR} на рахунок`}</p>
-      <button class="pbtn" data-a="fab">Додати справу</button>
-    </section>
-    <section class="hc dark">
-      ${next ? `<small>Далі${next.time ? ' · ' + next.time : ''}</small><h3>${esc(next.text)}</h3>
-        <p>${next.role && roleById(next.role) ? esc(roleById(next.role).name) + ' · ' : ''}${next.stars}${STAR}</p>
-        <button class="pbtn inv" data-a="task" data-id="${next.id}">Виконано</button>`
-      : `<small>${list.length ? 'Усе зроблено' : 'Сьогодні порожньо'}</small><h3>${list.length ? 'Можна видихнути.' : 'Що зробиш сьогодні?'}</h3><p>${pool.length ? `${pool.length} в блокноті тижня` : ' '}</p>
-        <button class="pbtn inv" data-a="${list.length ? 'go' : 'fab'}" data-tab="week">${list.length ? 'Відкрити тиждень' : 'Додати справу'}</button>`}
-    </section></div>`;
-  h += mr ? `<button class="social" data-a="go" data-tab="rewards"><b>${Math.max(0, C.balance)} з ${mr.cost}${STAR}</b> до «${esc(mr.name)}» · ${C.balance >= mr.cost ? 'можна забирати' : etaText(mr.cost).replace(' за твоїм темпом', '')}</button>`
-    : `<button class="social" data-a="go" data-tab="rewards">Обери винагороду, до якої збираєш зірки</button>`;
+  // цілі
+  h += `<section class="sec"><header><h2>Цілі</h2><span>${goals.length > 1 ? 'гортай →' : ''}</span></header>
+    <div class="gcar">${goals.map((g, k) => goalTile(g, k)).join('')}
+      <button class="gt-new" data-a="goal-new-any"><b>+</b><span>${goals.length ? 'Ціль' : 'Постав першу ціль'}</span></button></div></section>`;
+  // денна мета
+  h += `<div class="dgoal ${ok ? 'ok' : ''}"><span class="segs">${[...Array(C.goal)].map((_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>
+    <span>${ok ? `<b>День зараховано</b> · +${bonus}${STAR}, вогник горить` : `Денна мета <b>${n} з ${C.goal}</b> · ще ${left} → +${bonus}${STAR}`}</span></div>`;
+  // винагорода
+  h += mr ? `<div class="rwline"><button class="rw-main" data-a="go" data-tab="rewards"><span class="rw-em">${mr.e || '🎁'}</span>
+      <span class="rw-tx"><b>${esc(mr.name)}</b><small>${C.balance >= mr.cost ? 'можна забирати' : etaText(mr.cost)}</small><span class="rw-bar"><i style="width:${Math.min(100, Math.max(0, C.balance) / mr.cost * 100)}%"></i></span></span>
+      <span class="mn rw-n">${Math.max(0, C.balance)}<i>/${mr.cost}${STAR}</i></span></button>
+      ${C.balance >= mr.cost ? `<button class="pill-btn" data-a="buy" data-id="${mr.id}">Забрати</button>` : ''}</div>`
+    : `<button class="rwline empty" data-a="go" data-tab="rewards">🎁 Обери винагороду, на яку збираєш зірки</button>`;
   // справи
   h += `<section class="sec"><header><h2>Справи</h2><span>${list.filter(t => t.done).length} з ${list.length}</span></header>
     ${list.length ? `<ul class="slist">${list.map(t => sRow(t)).join('')}</ul>` : `<button class="empty-card" data-a="fab">+ Додай першу справу на сьогодні</button>`}</section>`;
@@ -1462,13 +1754,9 @@ function viewCalendar() {
   const days = [...Array(7)].map((_, i) => addDays(w, i));
   const pool = state.tasks.filter(t => t.week === w && !t.day);
   const chip = t => `<div class="ctask drag ${t.done ? 'done' : ''}" data-id="${t.id}" style="--c:${colorOf(t)}"><span class="t">${esc(t.text)}</span><span class="chip">${t.stars}${STAR}</span></div>`;
-  let h = `<div class="stack">
-    <div>${weekSwitch('calendar')}</div>
-    <div class="cal-tools"><button class="icon-btn" data-a="wk" data-d="-7" aria-label="Попередній тиждень">‹</button>
-      <div><h2>${fmtRange(w)}</h2><p class="sub">${isCur ? 'Поточний тиждень' : parse(w) < parse(weekOf(T)) ? 'Минулий тиждень' : 'Наступний тиждень'}</p></div>
-      <button class="icon-btn" data-a="wk" data-d="7" aria-label="Наступний тиждень">›</button>${gCalendarPill()}</div>
-    ${isCur ? '' : '<div><button class="btn" data-a="wk0">До поточного тижня</button></div>'}
-    <section class="card"><div class="row" style="justify-content:space-between"><h3>Без дня</h3><span class="hint">тягни в календар</span></div>
+  let h = `<div class="stack">${weekHead(w, isCur)}${weekSwitch('calendar')}
+    ${gCalendarPill() ? `<div class="row" style="justify-content:flex-end">${gCalendarPill()}</div>` : ''}
+    <section class="card wpool"><div class="row" style="justify-content:space-between"><h3>Без дня</h3><span class="hint">тягни в календар</span></div>
       <div class="pool" data-drop="pool" style="margin-top:8px">${pool.map(chip).join('') || '<span class="empty">Усе розкладено.</span>'}</div></section>
     <div class="cal-scroll" id="cal-scroll"><div class="cal" style="--rows:${rows}">
       <div class="cal-h"></div>${days.map(d => { const dd = parse(d); return `<div class="cal-h ${d === T ? 'today' : ''}"><small>${DOW_S[dd.getDay()]}</small><b>${dd.getDate()}</b><span class="credit">${C.credited[d] ? '✓ зараховано' : ''}</span></div>`; }).join('')}
@@ -1494,38 +1782,40 @@ function viewRewards() {
   const list = [...state.rewards].sort((a, b) => a.cost - b.cost), mr = mainReward();
   const hist = [...state.purchases.map(p => ({ ...p, kind: 'buy' })), ...state.penalties.map(p => ({ ...p, kind: 'burn' }))].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
   const gs = (state.goals || []).filter(g => g.reward && roleById(g.role) && !g.closed).sort((a, b) => (a.doneAt ? 1 : 0) - (b.doneAt ? 1 : 0) || a.deadline.localeCompare(b.deadline));
-  return `<div class="stack">
-    <div class="day-head"><h2>Винагороди</h2><span class="kpi">На рахунку <b>${C.balance}${STAR}</b></span></div>
-    <form class="card addrw" data-f="addrw"><input type="text" id="rw-name" placeholder="Назва" aria-label="Назва винагороди">
-      <label class="row" style="gap:6px;flex:none"><input type="number" id="rw-cost" value="25" min="1" max="9999" aria-label="Ціна">${STAR}</label>
-      <button class="btn primary" type="submit">Додати</button><span class="hint" id="rw-eta">${etaText(25)}</span></form>
-    <div class="grid">${list.map(r => {
-      const ready = C.balance >= r.cost, armed = ui.armed[r.id], armedDel = ui.armed['d' + r.id], isMain = mr && mr.id === r.id;
+  let h = `<div class="s-rw"><header class="s-h"><div><small class="br">[ ${list.length} ${plural(list.length, 'винагорода', 'винагороди', 'винагород')} ]</small><h1>Винагороди</h1></div><button class="rbtn" data-a="rw-add" aria-label="Нова винагорода">+</button></header>`;
+  h += `<section class="bal"><span class="br">[ на рахунку ]</span><p class="bal-n"><span class="mn">${C.balance}</span>${STAR}</p>
+    ${mr ? `<div class="bal-mr"><b>${mr.e || '🎁'} ${esc(mr.name)}</b><span>головна</span></div><span class="bal-bar"><i style="width:${Math.min(100, Math.max(0, C.balance) / mr.cost * 100)}%"></i></span>
+      <div class="bal-ft"><span>${Math.max(0, C.balance)} з ${mr.cost}${STAR}</span><span>${C.balance >= mr.cost ? 'можна забирати' : etaText(mr.cost)}</span></div>` : `<p class="bal-ft">Додай винагороду — те, що тебе справді порадує.</p>`}</section>`;
+  if (ui.rwAdd || !list.length) h += `<form class="card rw-form" data-f="addrw">
+      <label class="field"><span class="label">Винагорода</span><input type="text" id="rw-name" placeholder="Кіно з друзями" maxlength="60"></label>
+      <div class="field"><span class="label">Емодзі</span>${emojiField('rw-e', '', RW_EMOJI)}</div>
+      <div class="row" style="align-items:flex-end;gap:10px"><label class="field" style="flex:none"><span class="label">Ціна, ${STAR}</span><input type="number" id="rw-cost" value="25" min="1" max="9999" style="width:110px"></label><span class="hint" id="rw-eta" style="margin-bottom:12px">${etaText(25)}</span></div>
+      <div class="row"><button class="btn primary" type="submit">Додати</button>${list.length ? '<button class="btn ghost" type="button" data-a="rw-add">Скасувати</button>' : ''}</div></form>`;
+  if (list.length) h += `<section class="sec"><header><h2>Список</h2><span>від найдешевшої</span></header><ul class="slist rwl">${list.map(r => {
+      const ready = C.balance >= r.cost, armed = ui.armed[r.id], armedDel = ui.armed['d' + r.id], isMain = mr && mr.id === r.id, open = ui.rwOpen === r.id;
       const locked = !isHard() && r.lockedUntil && today() < r.lockedUntil;
-      return `<article class="card reward ${ready ? 'ready' : ''} ${isMain ? 'main-on' : ''}">
-        <div class="top-r"><h3>${esc(r.name)}${isMain ? ' <span class="tag">головна</span>' : ''}</h3><span class="price">${r.cost}${STAR}</span></div>
-        <div class="bar"><i style="width:${Math.min(100, Math.max(0, C.balance) / r.cost * 100)}%"></i></div>
-        <p class="hint" style="margin:0">${ready ? 'Можна забирати' : etaText(r.cost)}</p>
-        ${ui.editPrice === r.id ? `<form class="row" data-f="price" data-id="${r.id}"><input type="number" id="price-${r.id}" value="${r.cost}" min="1" max="9999"><button class="btn primary" type="submit">Зберегти</button><button class="btn ghost" type="button" data-a="price-cancel">Скасувати</button>${locked ? `<span class="hint">Знизити можна з ${fmtShort(r.lockedUntil)}</span>` : ''}</form>` : ''}
-        <div class="row">
-          <button class="btn ${armed ? 'star' : 'primary'}" data-a="buy" data-id="${r.id}" ${ready ? '' : 'disabled'}>${armed ? `Підтвердити −${r.cost}${STAR}` : 'Забрати'}</button>
-          ${isMain ? '' : `<button class="btn ghost" data-a="main" data-id="${r.id}">Головна</button>`}
-          <span style="margin-left:auto" class="row"><button class="icon-btn" data-a="price-edit" data-id="${r.id}" aria-label="Змінити ціну">✎</button>
-          <button class="icon-btn ${armedDel ? 'danger' : ''}" data-a="delrw" data-id="${r.id}" aria-label="Видалити">${armedDel ? '✓?' : '×'}</button></span>
-        </div></article>`;
-    }).join('') || '<p class="empty">Додай першу винагороду — те, що тебе справді порадує.</p>'}</div>
-    ${gs.length ? `<section class="card"><h3>За цілі</h3><ul class="hist">${gs.map(g => `<li><span class="date">${g.doneAt ? '✓' : '🔒'}</span><span class="t"><b>${esc(g.reward)}</b> <span class="sub">· ${esc(g.title)}</span></span><span class="${g.doneAt ? 'goal-ok' : 'sub'}" style="white-space:nowrap">${g.doneAt ? 'заслужено' : 'до ' + fmtShort(g.deadline)}</span></li>`).join('')}</ul></section>` : ''}
-    ${hist.length ? `<details class="card"><summary><b>Історія</b></summary><ul class="hist" style="margin-top:6px">${hist.map(p => p.kind === 'buy'
-      ? `<li><span class="date">${fmtShort(p.date)}</span><span class="t">${esc(p.name)}</span><span class="minus">−${p.cost}${STAR}</span><button class="icon-btn" data-a="delbuy" data-id="${p.id}" aria-label="Скасувати покупку">↺</button></li>`
-      : `<li><span class="date">${fmtShort(p.date)}</span><span class="t">Згоріло за ${dayWord(p.days)} без активності</span><span class="minus">−${p.stars}${STAR}</span></li>`).join('')}</ul></details>` : ''}
-  </div>`;
+      return `<li class="rwi ${ready ? 'ready' : ''}">
+        <div class="rwi-row"><button class="rwi-main" data-a="rw-open" data-id="${r.id}"><span class="rw-em">${r.e || '🎁'}</span>
+          <span class="rw-tx"><b>${esc(r.name)}${isMain ? ' <em>головна</em>' : ''}</b><small>${ready ? 'можна забирати' : etaText(r.cost)}</small>${ready ? '' : `<span class="rw-bar"><i style="width:${Math.min(100, Math.max(0, C.balance) / r.cost * 100)}%"></i></span>`}</span></button>
+          ${ready ? `<button class="pill-btn ${armed ? 'gold' : ''}" data-a="buy" data-id="${r.id}">${armed ? `Так, −${r.cost}${STAR}` : 'Забрати'}</button>` : `<span class="mn rwi-p">${r.cost}${STAR}</span>`}</div>
+        ${open ? `<div class="rwi-more">
+          ${ui.editPrice === r.id ? `<form class="row" data-f="price" data-id="${r.id}"><input type="number" id="price-${r.id}" value="${r.cost}" min="1" max="9999" style="width:110px"><button class="btn primary" type="submit">Зберегти</button><button class="btn ghost" type="button" data-a="price-cancel">Скасувати</button></form>${locked ? `<p class="hint" style="margin:6px 0 0">Знизити ціну можна з ${fmtShort(r.lockedUntil)}</p>` : ''}`
+          : `<div class="row">${isMain ? '' : `<button class="btn" data-a="main" data-id="${r.id}">Зробити головною</button>`}<button class="btn" data-a="price-edit" data-id="${r.id}">Змінити ціну</button><button class="btn ghost ${armedDel ? 'danger' : ''}" data-a="delrw" data-id="${r.id}">${armedDel ? 'Точно видалити?' : 'Видалити'}</button></div>`}</div>` : ''}
+      </li>`;
+    }).join('')}</ul></section>`;
+  if (gs.length) h += `<section class="sec"><header><h2>За цілі</h2><span>${gs.length}</span></header><ul class="slist">${gs.map(g => { const r = roleById(g.role), p = goalProg(g);
+      return `<li class="sr"><span class="rw-em sm">${g.doneAt ? '✅' : '🎁'}</span><button class="sb" data-a="goal-open" data-id="${g.id}"><b>${esc(g.reward)}</b><small>${r ? roleMark(r) + ' ' : ''}${esc(g.title)} · ${p.done}/${g.target || p.all}</small></button><span class="br">${g.doneAt ? '[ заслужено ]' : `[ до ${fmtShort(g.deadline)} ]`}</span></li>`; }).join('')}</ul></section>`;
+  if (hist.length) h += `<details class="sec hist-d"><summary><h2>Історія</h2><span>${hist.length}</span></summary><ul class="slist">${hist.map(p => p.kind === 'buy'
+      ? `<li class="sr"><span class="br">${fmtShort(p.date)}</span><span class="sb"><b>${esc(p.name)}</b></span><span class="minus">−${p.cost}${STAR}</span><button class="icon-btn" data-a="delbuy" data-id="${p.id}" aria-label="Скасувати покупку" title="Скасувати покупку">↺</button></li>`
+      : `<li class="sr"><span class="br">${fmtShort(p.date)}</span><span class="sb"><b>Згоріло за ${dayWord(p.days)} без справ</b></span><span class="minus">−${p.stars}${STAR}</span></li>`).join('')}</ul></details>`;
+  return h + '</div>';
 }
 
 /* ================= profile ================= */
 function viewProfile() {
   const T = today(), minimalNow = state.minimal.find(p => T >= p.from && T <= p.to), loc = CLOUD ? readLocal() : null;
   const pw = CLOUD && account && (account.providerData || []).some(p => p.providerId === 'password');
-  let h = `<div class="stack"><h2>Профіль</h2>`;
+  let h = `<div class="stack"><header class="s-h"><div><small class="br">[ налаштування ]</small><h1>Профіль</h1></div></header>`;
   h += CLOUD && account ? `<section class="card stack" style="gap:12px"><div class="row"><span class="av big-av">${esc((account.email || account.displayName || '?')[0].toUpperCase())}</span><div style="min-width:0;flex:1"><b class="ell" style="display:block">${esc(account.displayName || account.email)}</b>
       <p class="sub" style="margin:0">${esc(account.displayName ? account.email : (account.emailVerified || !pw ? 'Прогрес синхронізується' : 'Пошту не підтверджено'))}</p></div></div>
       <div class="row">${pw && !account.emailVerified ? '<button class="btn" data-a="verify">Підтвердити пошту</button>' : ''}${pw ? '<button class="btn" data-a="pwreset">Змінити пароль</button>' : ''}<button class="btn danger" data-a="logout">Вийти</button></div></section>`
@@ -1561,7 +1851,7 @@ function render(focusId) {
   renderHeader();
   const sc = document.getElementById('cal-scroll'), sx = sc ? sc.scrollLeft : null;
   const vw = document.getElementById('view');
-  vw.className = ['today', 'roles'].includes(ui.tab) || !VIEWS[ui.tab] ? 'v5 v7' : '';
+  vw.className = 'v5 v7 v9';
   document.body.classList.toggle('v5-on', vw.className === 'v5');
   vw.innerHTML = (VIEWS[ui.tab] || viewToday)();
   const sc2 = document.getElementById('cal-scroll');
@@ -1746,6 +2036,13 @@ function readTags(prefix) {
   const r = document.getElementById(prefix + '-role'), role = r ? r.value || null : null;
   return { role, goal: readGoal(prefix, role) };
 }
+const ROLE_EMOJI = ['🎓', '📚', '🏃', '💪', '🧘', '🚗', '💼', '🚀', '💡', '🧠', '🌍', '🇬🇧', '✍️', '🎨', '🎸', '📷', '💻', '📈', '💰', '🏠', '❤️', '👨‍👩‍👧', '🤝', '🍳', '🌱', '⚽', '🎯', '⭐'];
+const RW_EMOJI = ['🍿', '☕', '🍕', '🍰', '🍣', '🎮', '🎧', '👟', '📚', '🎬', '🛍️', '💆', '🏖️', '⛰️', '🎁', '🍦', '🎟️', '🎨', '🧋', '😴'];
+function emojiField(id, cur, set = ROLE_EMOJI) {
+  return `<div class="emf"><input type="text" id="${id}" value="${esc(cur || '')}" placeholder="🙂" maxlength="8" aria-label="Емодзі" class="em-in">
+    <div class="em-grid">${set.map(e => `<button type="button" class="${e === cur ? 'on' : ''}" data-a="pick-emoji" data-for="${id}" data-e="${e}">${e}</button>`).join('')}</div></div>`;
+}
+const readEmoji = id => { const v = (document.getElementById(id) || {}).value || ''; const m = v.trim().match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier}|[\u{1F1E6}-\u{1F1FF}])*|[\u{1F1E6}-\u{1F1FF}]{2}/u); return m ? m[0] : ''; };
 function colorField(name, sel) {
   return `<div class="sw">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<label class="swr"><input type="radio" name="${name}" value="${i}" ${i === sel ? 'checked' : ''}><span style="background:var(--s${i})"></span></label>`).join('')}</div>`;
 }
@@ -1798,8 +2095,12 @@ function habitWeekCard(h, w) {
 }
 
 /* ================= розділ «Тиждень» ================= */
+function weekHead(w, isCur) {
+  return `<header class="s-h"><div><small class="br">[ ${fmtRange(w)} ]</small><h1>Тиждень</h1>${isCur ? '' : '<button class="txt" data-a="wk0">до поточного тижня</button>'}</div>
+    <div class="wnav"><button class="rnd" data-a="wk" data-d="-7" aria-label="Попередній тиждень">‹</button><button class="rnd" data-a="wk" data-d="7" aria-label="Наступний тиждень">›</button></div></header>`;
+}
 function weekSwitch(cur) {
-  return `<div class="auth-tabs seg" role="tablist"><button class="${cur === 'week' ? 'on' : ''}" data-a="go" data-tab="week">Список</button><button class="${cur === 'calendar' ? 'on' : ''}" data-a="go" data-tab="calendar">Календар</button></div>`;
+  return `<div class="seg2 wide" role="tablist"><button class="${cur === 'week' ? 'on' : ''}" data-a="go" data-tab="week">Список</button><button class="${cur === 'calendar' ? 'on' : ''}" data-a="go" data-tab="calendar">Календар</button></div>`;
 }
 function challengeCard(c, T) {
   const end = addDays(c.start, c.days - 1), n = Object.keys(c.checks).length, armed = ui.armed[c.id];
@@ -1820,13 +2121,12 @@ function openChallengeSheet() {
     <button class="btn primary" type="submit">Почати з сьогодні</button></form>`, '#ch-name');
 }
 function notebookRow(t, w) {
-  const T = today(), meta = taskMeta(t);
-  return `<li class="task nb-item ${t.done ? 'done' : ''}" style="--c:${colorOf(t)}">
-    <button class="chk" data-a="task" data-id="${t.id}" aria-label="${t.done ? 'Зняти позначку' : 'Позначити виконаним'}">${CHECK}</button>
-    <div class="tb"><span class="t">${esc(t.text)}</span>${meta ? `<div class="meta">${meta}</div>` : ''}
-      <div class="nb-days" role="group" aria-label="Перенести в день">${[...Array(7)].map((_, k) => { const d = addDays(w, k); return `<button class="nbd ${d === T ? 'today' : ''}" data-a="setday" data-id="${t.id}" data-d="${d}" title="${DOW[parse(d).getDay()]}, ${fmtShort(d)}">${DOW_S[parse(d).getDay()]}</button>`; }).join('')}</div></div>
-    <button class="chip ${isHard() ? '' : 'static'}" data-a="${isHard() ? 'stars' : 'edit'}" data-id="${t.id}">${t.stars}${STAR}</button>
-    <button class="icon-btn" data-a="edit" data-id="${t.id}" aria-label="Редагувати">⋯</button></li>`;
+  const T = today(), r = t.role && roleById(t.role), g = t.goal && goalById(t.goal);
+  const sub = [r && roleMark(r) + ' ' + esc(r.name), g && esc(g.title), `${t.stars}${STAR}`].filter(Boolean).join(' · ');
+  return `<li class="nbi ${t.done ? 'done' : ''}">
+    <div class="sr"><button class="sck" data-a="task" data-id="${t.id}" aria-label="Виконано">${CHECK}</button>
+      <button class="sb" data-a="edit" data-id="${t.id}"><b>${esc(t.text)}</b><small>${sub}</small></button></div>
+    <div class="dch" role="group" aria-label="Перенести в день">${[...Array(7)].map((_, k) => { const d = addDays(w, k); return `<button class="${d === T ? 'now' : ''}" data-a="setday" data-id="${t.id}" data-d="${d}" title="${DOW[parse(d).getDay()]}, ${fmtShort(d)}">${DOW_S[parse(d).getDay()]}</button>`; }).join('')}</div></li>`;
 }
 /* ---------- перенесення невиконаних справ ---------- */
 const leftovers = () => { const W = weekOf(today()); return state.tasks.filter(t => !t.done && !t.bonus && t.week < W); };
@@ -1844,48 +2144,43 @@ function viewWeek() {
   const habits = activeHabits().filter(h => habitWeek(h, w).sched.length);
   const g = ui.group === 'roles' ? 'roles' : 'days';
   const byTime = (a, b) => (a.time || '99') < (b.time || '99') ? -1 : (a.time || '99') > (b.time || '99') ? 1 : 0;
-  let h = `<div class="stack">
-    <div class="cal-tools"><button class="icon-btn" data-a="wk" data-d="-7" aria-label="Попередній тиждень">‹</button>
-      <div><h2>${fmtRange(w)}</h2><p class="sub">${tasks.filter(t => t.done).length}/${tasks.length} виконано${isCur ? '' : ` · <button class="link" data-a="wk0">до поточного</button>`}</p></div>
-      <button class="icon-btn" data-a="wk" data-d="7" aria-label="Наступний тиждень">›</button></div>
-    ${weekSwitch('week')}`;
+  const hDone = habits.reduce((a, x) => a + Math.min(habitWeek(x, w).done.length, habitWeek(x, w).need), 0), hNeed = habits.reduce((a, x) => a + habitWeek(x, w).need, 0);
+  const tDone = tasks.filter(t => t.done).length;
+  let h = `<div class="s-week">${weekHead(w, isCur)}${weekSwitch('week')}
+    <div class="stats2"><div><span class="br">[ справи ]</span><b class="mn">${tDone}<i>/${tasks.length}</i></b><span class="pb"><i style="width:${tasks.length ? tDone / tasks.length * 100 : 0}%"></i></span></div>
+      <div><span class="br">[ рутина ]</span><b class="mn">${hDone}<i>/${hNeed}</i></b><span class="pb gold"><i style="width:${hNeed ? hDone / hNeed * 100 : 0}%"></i></span></div></div>`;
   if (isCur) h += carryNote();
   else if (w < weekOf(T)) { const left = tasks.filter(t => !t.done && !t.bonus); if (left.length) h += `<div class="note carry"><span class="grow"><b>${left.length}</b> не виконано</span><button class="btn primary" data-a="carry-week" data-w="${w}">Перенести в поточний</button></div>`; }
-
-  // блокнот тижня
-  h += `<section class="card nb"><div class="row" style="justify-content:space-between"><h3>Блокнот ${tipI('notebook')}</h3>${pool.length ? `<span class="sub">${pool.length} без дня</span>` : ''}</div>
-    <form class="nb-form addf" data-f="nb"><textarea id="nb-text" rows="1" placeholder="Справа на тиждень"></textarea><button class="btn primary" type="submit" aria-label="Записати">+</button>
+  // блокнот
+  h += `<section class="sec"><header><h2>Блокнот</h2><span>${pool.length ? `${pool.length} без дня` : ''}</span></header>
+    <div class="card nbc"><form class="nb-form addf nbf" data-f="nb"><textarea id="nb-text" rows="1" placeholder="Запиши справу на тиждень"></textarea><button class="rnd solid" type="submit" aria-label="Записати">+</button>
       <div class="nb-opts addf-opts">${starsField('nb-stars')}${tagFields('nb', ui.nbRole || null, ui.nbGoal || null)}</div></form>
-    <ul class="tasks nb-list">${pool.map(t => notebookRow(t, w)).join('') || `<li class="empty">${tasks.length ? 'Усе розкладено.' : 'Запиши, що треба зробити цього тижня.'}</li>`}</ul></section>`;
-
+    ${pool.length ? `<ul class="nbl">${pool.map(t => notebookRow(t, w)).join('')}</ul>` : `<p class="empty" style="margin:12px 2px 2px">${tasks.length ? 'Усе розкладено по днях.' : 'Запиши, що треба зробити цього тижня, а потім обери день.'}</p>`}</div></section>`;
   // розклад
-  h += `<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Розклад</h3>
-    <div class="auth-tabs seg sm"><button class="${g === 'days' ? 'on' : ''}" data-a="group" data-g2="days">Дні</button><button class="${g === 'roles' ? 'on' : ''}" data-a="group" data-g2="roles">Ролі</button></div></div>`;
+  h += `<section class="sec"><header><h2>Розклад</h2><span class="seg2 sm"><button class="${g === 'days' ? 'on' : ''}" data-a="group" data-g2="days">Дні</button><button class="${g === 'roles' ? 'on' : ''}" data-a="group" data-g2="roles">Ролі</button></span></header>`;
   if (g === 'days') {
     const days = [...Array(7)].map((_, k) => addDays(w, k)).filter(d => tasks.some(t => t.day === d));
-    if (!days.length) h += `<p class="empty" style="margin:0">Порожньо. Натисни день біля справи в блокноті.</p>`;
-    else h += `<section class="card sched">${days.map(d => {
+    if (!days.length) h += `<p class="empty" style="margin:0 4px">Поки порожньо. Натисни день під справою в блокноті.</p>`;
+    else h += days.map(d => {
       const dd = parse(d), list = tasks.filter(t => t.day === d).sort(byTime);
-      return `<div class="sday"><div class="sday-h"><b>${DOW_S[dd.getDay()]}, ${fmtShort(d)}</b>${d === T ? ' <span class="tag">сьогодні</span>' : ''}${C.credited[d] ? ' <span class="goal-ok">✓</span>' : ''}<span class="sub" style="margin-left:auto">${list.filter(t => t.done).length}/${list.length}</span></div>
-        <ul class="tasks">${list.map(t => taskRow(t)).join('')}</ul></div>`;
-    }).join('')}</section>`;
+      return `<div class="dh"><b>${DOW_S[dd.getDay()]}, ${dd.getDate()} ${MON_G[dd.getMonth()]}${d === T ? '<em>сьогодні</em>' : ''}${C.credited[d] ? ' <span class="goal-ok">✓</span>' : ''}</b><span class="br">${list.filter(t => t.done).length}/${list.length}</span></div>
+        <ul class="slist">${list.map(t => sRow(t)).join('')}</ul>`;
+    }).join('');
   } else {
     const roles = state.roles || [];
     if (!roles.length) h += `<div class="note"><span class="grow">Ролей ще немає.</span><button class="btn primary" data-a="go" data-tab="roles">Створити</button></div>`;
-    const grp = (title, list, hs) => `<section class="card"><div class="row" style="justify-content:space-between"><h3>${title}</h3><span class="sub">${list.filter(t => t.done).length}/${list.length}</span></div>
-      <ul class="tasks" style="margin-top:6px">${list.sort((a, b) => (a.day || '9') < (b.day || '9') ? -1 : 1).map(t => taskRow(t, { dayTag: true })).join('')}${hs.map(x => habitRow(x, isCur ? T : null, w)).join('')}</ul>
-      ${!list.length && !hs.length ? '<p class="empty" style="margin:4px 0 0">Немає справ.</p>' : ''}</section>`;
-    for (const r of roles) h += grp(`<span class="sdot" style="background:${roleColor(r.id) || 'var(--line)'}"></span>${esc(r.name)}`, tasks.filter(t => t.role === r.id), habits.filter(x => x.role === r.id));
-    const rest = tasks.filter(t => !t.role || !roleById(t.role)), restH = habits.filter(x => !x.role || !roleById(x.role));
-    if (rest.length || restH.length) h += grp('Без ролі', rest, restH);
+    const grp = (title, list, hs) => (list.length || hs.length) ? `<div class="dh"><b>${title}</b><span class="br">${list.filter(t => t.done).length}/${list.length}</span></div>
+      <ul class="slist">${list.sort((a, b) => (a.day || '9') < (b.day || '9') ? -1 : 1).map(t => sRow(t, { dayTag: true })).join('')}${hs.map(x => sHabit(x, isCur ? T : null, w)).join('')}</ul>` : '';
+    for (const r of roles) h += grp(`${roleMark(r)} ${esc(r.name)}`, tasks.filter(t => t.role === r.id), habits.filter(x => x.role === r.id));
+    h += grp('Без ролі', tasks.filter(t => !t.role || !roleById(t.role)), habits.filter(x => !x.role || !roleById(x.role)));
+    if (!tasks.length && !habits.length) h += `<p class="empty" style="margin:0 4px">На цей тиждень справ немає.</p>`;
   }
-
+  h += `</section>`;
   // рутина і челенджі
   const chAct = state.challenges.filter(c => addDays(c.start, c.days - 1) >= T), chOld = state.challenges.filter(c => addDays(c.start, c.days - 1) < T);
-  h += `<section class="card stack" style="gap:12px"><div class="row" style="justify-content:space-between"><h3>Рутина ${tipI('habits')}</h3>
-      <div class="row" style="gap:6px"><button class="btn" data-a="habit-new">+ Рутина</button><button class="btn" data-a="ch-new">+ Челендж</button></div></div>
-    ${habits.length || chAct.length ? `<div class="grid">${habits.map(x => habitWeekCard(x, w)).join('')}${chAct.map(c => challengeCard(c, T)).join('')}</div>` : '<p class="empty" style="margin:0">Рутина — щодня або кілька разів на тиждень. Челендж — на строк, напр. 30 днів.</p>'}
-    ${chOld.length ? `<details><summary class="sub">Завершені челенджі (${chOld.length})</summary><div class="grid" style="margin-top:10px">${chOld.map(c => challengeCard(c, T)).join('')}</div></details>` : ''}</section>`;
+  h += `<section class="sec"><header><h2>Рутина</h2><span class="row" style="gap:6px"><button class="pill-btn light" data-a="habit-new">+ Рутина</button><button class="pill-btn light" data-a="ch-new">+ Челендж</button></span></header>
+    ${habits.length || chAct.length ? `<div class="hgrid">${habits.map(x => habitWeekCard(x, w)).join('')}${chAct.map(c => challengeCard(c, T)).join('')}</div>` : '<p class="empty" style="margin:0 4px">Рутина — те, що робиш щодня або кілька разів на тиждень. Челендж — на строк, наприклад 30 днів.</p>'}
+    ${chOld.length ? `<details style="margin-top:10px"><summary class="sub">Завершені челенджі (${chOld.length})</summary><div class="hgrid" style="margin-top:10px">${chOld.map(c => challengeCard(c, T)).join('')}</div></details>` : ''}</section>`;
   return h + '</div>';
 }
 
@@ -1933,6 +2228,7 @@ function roleForm(n) {
   return `<form class="stack" style="gap:12px" data-f="addrole">
     <label class="field"><span class="label">Роль</span><input type="text" id="rl-name" placeholder="Студент, спортсмен, друг…" maxlength="60"></label>
     <label class="field"><span class="label">Ким хочеш бути <span class="sub">(необовʼязково)</span></span><input type="text" id="rl-desc" placeholder="Впевнений водій, що знає ПДР" maxlength="160"></label>
+    <div class="field"><span class="label">Емодзі</span>${emojiField('rl-e', '')}</div>
     <div class="field"><span class="label">Колір</span>${colorField('rl-c', n % 8)}</div>
     <div class="row"><button class="btn primary" type="submit">Створити роль</button></div></form>`;
 }
@@ -1952,24 +2248,25 @@ function rolesSplit(span) {
 function viewRoles() {
   if (ui.role && roleById(ui.role)) return viewRole(roleById(ui.role));
   const roles = state.roles || [], span = ui.rolesSpan === 'all' ? 'all' : 'week', W = weekOf(today());
-  let h = `<div class="s-roles"><header class="s-h"><h1>Ролі</h1>${roles.length ? `<button class="rbtn" data-a="role-new" aria-label="Нова роль">+</button>` : ''}</header>`;
+  let h = `<div class="s-roles"><header class="s-h"><div><small class="br">[ ${roles.length} ${plural(roles.length, 'роль', 'ролі', 'ролей')} ]</small><h1>Ролі</h1></div>${roles.length ? `<button class="rbtn" data-a="role-new" aria-label="Нова роль">+</button>` : ''}</header>`;
   if (!roles.length) return h + `<section class="wcard"><div class="flat-form">${roleForm(0)}</div></section></div>`;
   const { rows, free } = rolesSplit(span), total = rows.reduce((a, x) => a + x.done, 0) + free;
-  const segs = rows.filter(x => x.done).map(x => ({ c: roleColor(x.r.id) || 'var(--faint)', n: x.done, name: x.r.name }));
+  const segs = rows.filter(x => x.done).map(x => ({ c: roleColor(x.r.id) || 'var(--faint)', n: x.done, name: x.r.name, e: x.r.e }));
   if (free) segs.push({ c: 'var(--line-strong)', n: free, name: 'Без ролі' });
   h += `<section class="wcard sum">
     <div class="seg2"><button class="${span === 'week' ? 'on' : ''}" data-a="roles-span" data-s="week">Тиждень</button><button class="${span === 'all' ? 'on' : ''}" data-a="roles-span" data-s="all">Весь час</button></div>
-    <p class="bign">${total}</p><p class="bigl">${plural(total, 'справа виконана', 'справи виконано', 'справ виконано')} ${span === 'all' ? 'за весь час' : 'цього тижня'}</p>
+    <p class="bign mn">${total}</p><p class="bigl">${plural(total, 'справа виконана', 'справи виконано', 'справ виконано')} ${span === 'all' ? 'за весь час' : 'цього тижня'}</p>
     <div class="sbar">${total ? segs.map(s => `<i style="flex:${s.n};background:${s.c}" title="${esc(s.name)}: ${s.n}"></i>`).join('') : '<i style="flex:1;background:var(--line)"></i>'}</div>
-    ${total ? `<div class="sleg">${segs.map(s => `<span><i style="background:${s.c}"></i>${esc(s.name)} <b>${Math.round(s.n / total * 100)}%</b></span>`).join('')}</div>` : ''}
+    ${total ? `<div class="sleg">${segs.map(s => `<span>${s.e ? `<em>${s.e}</em>` : `<i style="background:${s.c}"></i>`}${esc(s.name)} <b>${Math.round(s.n / total * 100)}%</b></span>`).join('')}</div>` : ''}
   </section>`;
+  const ng = (state.goals || []).filter(g => !g.doneAt && !g.closed && roleById(g.role)).sort((a, b) => a.deadline.localeCompare(b.deadline))[0], navyRole = ng && ng.role;
   h += `<div class="rgrid">${rows.map(x => {
     const g = activeGoals(x.r.id).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
     const pct = x.planned ? Math.round(x.wdone / x.planned * 100) : 0, quiet = !x.wdone && !x.planned;
-    return `<button class="rtile ${x.wdone ? '' : 'quiet'}" data-a="role-open" data-id="${x.r.id}" style="--c:${roleColor(x.r.id) || 'var(--faint)'}">
-      <span class="rtop"><span class="rav">${esc(x.r.name.trim()[0] || '?').toUpperCase()}</span><span class="rcount"><b>${x.wdone}</b>/${x.planned}</span></span>
+    return `<button class="rtile ${x.wdone || x.planned ? '' : 'quiet'} ${x.r.id === navyRole ? 'navy' : ''}" data-a="role-open" data-id="${x.r.id}" style="--c:${roleColor(x.r.id) || 'var(--faint)'}">
+      <span class="rtop"><span class="rav ${x.r.e ? 'emo' : ''}">${roleMark(x.r)}</span><span class="rcount"><b class="mn">${x.wdone}</b>/${x.planned}</span></span>
       <b class="rnm">${esc(x.r.name)}</b>
-      <span class="rgl">${g ? `${esc(g.title)} · до ${fmtShort(g.deadline)}` : 'Без цілі'}</span>
+      <span class="rgl">${g ? `${esc(g.title)} · ${(n => n < 0 ? 'термін минув' : n <= 45 ? `ще ${n} ${plural(n, 'день', 'дні', 'днів')}` : `до ${fmtShort(g.deadline)}`)(daysBetween(today(), g.deadline))}` : x.wdone || x.planned ? 'Без цілі' : 'Цього тижня тихо'}</span>
       <span class="rpb"><i style="width:${pct}%"></i></span>
       <span class="rst">${x.stars}${STAR} зароблено</span>
     </button>`;
@@ -1987,10 +2284,11 @@ function viewRole(r) {
       <label class="field"><span class="label">Роль</span><input type="text" id="re-name" value="${esc(r.name)}" maxlength="60"></label>
       <label class="field"><span class="label">Ким хочеш бути</span><textarea id="re-desc" rows="2">${esc(r.desc)}</textarea></label>
       <label class="field"><span class="label">Принципи</span><textarea id="re-goal" rows="2">${esc(r.goal)}</textarea></label>
+      <div class="field"><span class="label">Емодзі</span>${emojiField('re-e', r.e)}</div>
       <div class="field"><span class="label">Колір</span>${colorField('re-c', r.c)}</div>
       <div class="row"><button class="btn primary" type="submit">Зберегти</button><button class="btn" type="button" data-a="role-edit">Скасувати</button>
         <button class="btn ghost danger" type="button" data-a="role-del" data-id="${r.id}" style="margin-left:auto">${ui.armed['rd' + r.id] ? 'Точно? Справи лишаться' : 'Видалити'}</button></div></form>`
-    : `<section class="card stack" style="gap:6px;--c:${roleColor(r.id) || 'var(--line)'}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><h2 style="margin:0" class="ell"><span class="sdot" style="background:var(--c)"></span>${esc(r.name)}</h2>
+    : `<section class="card stack" style="gap:6px;--c:${roleColor(r.id) || 'var(--line)'}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><h2 style="margin:0" class="ell">${r.e ? `<span class="re-big">${r.e}</span>` : `<span class="sdot" style="background:var(--c)"></span>`}${esc(r.name)}</h2>
       <button class="icon-btn" data-a="role-edit" data-id="${r.id}" aria-label="Редагувати роль">✎</button></div>
       ${r.desc ? `<p class="sub" style="margin:0">${esc(r.desc)}</p>` : ''}${r.goal ? `<p class="sub" style="margin:0"><b>Принципи:</b> ${esc(r.goal)}</p>` : ''}
       <div class="kpis" style="margin-top:6px"><span class="kpi">Тиждень <b>${wk.done}/${wk.planned}</b></span><span class="kpi">Усього <b>${done.length}</b></span><span class="kpi">Зароблено <b>${stars}${STAR}</b></span></div></section>`;
@@ -1999,7 +2297,7 @@ function viewRole(r) {
     ${ga.length ? `<div class="grid">${ga.map(g => goalCard(g)).join('')}</div>` : `<p class="empty" style="margin:0">Чого хочеш досягти як ${esc(r.name)} — і до коли?</p>`}
     ${gOld.length ? `<details><summary class="sub">Досягнуті й закриті (${gOld.length})</summary><div class="grid" style="margin-top:10px">${gOld.map(g => goalCard(g)).join('')}</div></details>` : ''}</section>`;
   h += `<section class="card"><h3>Справи</h3>
-    <ul class="tasks" style="margin-top:8px">${openTasks.map(t => taskRow(t, { dayTag: true })).join('')}${hs.map(x => habitRow(x, T)).join('')}</ul>
+    <ul class="slist" style="margin-top:8px">${openTasks.map(t => sRow(t, { dayTag: true })).join('')}${hs.map(x => sHabit(x, T, weekOf(T))).join('')}</ul>
     ${!openTasks.length && !hs.length ? '<p class="empty" style="margin:4px 0">Відкритих справ немає.</p>' : ''}
     ${addForm('addplan', 'ap-role', 'Справа на цей тиждень', starsField('ap-role-stars') + goalField('ap-role', r.id, ga.length === 1 ? ga[0].id : ''), `data-role="${r.id}" data-key="role"`)}</section>`;
   if (done.length) h += `<details class="card"><summary><b>Історія</b> <span class="sub">${done.length}</span></summary>
@@ -2036,8 +2334,9 @@ function goalCard(g, opt = {}) {
 function openGoalSheet(id, roleId) {
   const g = id ? goalById(id) : null, rid = g ? g.role : roleId, r = roleById(rid), T = today();
   const presets = [['Кінець місяця', endOfMonth(T)], ['3 місяці', addMonths(T, 3)], ['Пів року', addMonths(T, 6)], ['Кінець року', endOfYear(T)]];
-  openSheet(`<form class="stack" style="gap:14px" data-f="goal" data-id="${g ? g.id : ''}" data-role="${rid}">
-    <div><h3>${g ? 'Ціль' : 'Нова ціль'}${r ? ` · ${esc(r.name)}` : ''}</h3></div>
+  openSheet(`<form class="stack" style="gap:14px" data-f="goal" data-id="${g ? g.id : ''}" data-role="${rid || ''}">
+    <div><h3>${g ? 'Ціль' : 'Нова ціль'}${r ? ` · ${roleMark(r)} ${esc(r.name)}` : ''}</h3></div>
+    ${r ? '' : `<label class="field"><span class="label">Роль</span><select id="gl-role">${(state.roles || []).map(x => `<option value="${x.id}">${x.e ? x.e + ' ' : ''}${esc(x.name)}</option>`).join('')}</select></label>`}
     <label class="field"><span class="label">Ціль</span><input type="text" id="gl-title" value="${g ? esc(g.title) : ''}" placeholder="Скласти іспит з ПДР" maxlength="100"></label>
     <div class="field"><span class="label">Термін</span><div class="row" style="gap:6px">${presets.map(([l, d]) => `<button type="button" class="btn" data-a="goal-preset" data-d="${d}">${l}</button>`).join('')}</div>
       <input type="date" id="gl-deadline" value="${g ? g.deadline : endOfMonth(T)}" style="margin-top:6px;max-width:220px"></div>
@@ -2646,6 +2945,11 @@ document.addEventListener('click', async e => {
     case 'role-new': return openRoleSheet();
     case 'roles-span': ui.rolesSpan = b.dataset.s; return render();
     case 'fab': return openQuickAdd(today(), null);
+    case 'goal-open': { const g = goalById(id); if (!g) return; ui.tab = 'roles'; ui.role = g.role; ui.editRole = null; render(); window.scrollTo({ top: 0 }); return; }
+    case 'goal-new-any': { const rs = state.roles || []; if (!rs.length) { toast('Спершу створи роль — ціль належить ролі'); return goTab('roles'); } return openGoalSheet(null, rs.length === 1 ? rs[0].id : null); }
+    case 'rw-add': ui.rwAdd = !ui.rwAdd; return render(ui.rwAdd ? 'rw-name' : null);
+    case 'rw-open': ui.rwOpen = ui.rwOpen === id ? null : id; ui.editPrice = null; return render();
+    case 'pick-emoji': { const inp = document.getElementById(b.dataset.for); if (inp) inp.value = b.dataset.e; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
     case 'hide-prof-tip': state.profileTipHidden = true; return commit();
     case 'acct': return goTab('profile');
     case 'lucky': {
@@ -2817,23 +3121,23 @@ document.addEventListener('submit', e => {
       const data = { title, deadline, target: tg > 0 ? tg : null, reward: val('gl-reward') };
       const g = f.dataset.id && goalById(f.dataset.id);
       if (g) { Object.assign(g, data); if (g.closed && deadline >= T) g.closed = false; }
-      else state.goals.push({ id: uid(), role: f.dataset.role, createdAt: T, doneAt: null, closed: false, ...data });
-      closeSheet(); commit(); if (!g) toast('Ціль додано. Тепер її можна вибрати для справ цієї ролі'); return;
+      else { const rid = f.dataset.role || val('gl-role'); if (!roleById(rid)) { toast('Обери роль'); return; } state.goals.push({ id: uid(), role: rid, createdAt: T, doneAt: null, closed: false, ...data }); }
+      closeSheet(); commit(); if (!g) toast('Ціль додано. Обирай її для справ цієї ролі'); return;
     }
     case 'addrole': {
       const name = val('rl-name'); if (!name) { document.getElementById('rl-name').focus(); return; }
-      const r = { id: uid(), name, desc: val('rl-desc'), goal: val('rl-goal'), c: readColor('rl-c', state.roles.length % 8), createdAt: T };
+      const r = { id: uid(), name, desc: val('rl-desc'), goal: val('rl-goal'), c: readColor('rl-c', state.roles.length % 8), e: readEmoji('rl-e'), createdAt: T };
       state.roles.push(r); ui.role = r.id; ui.tab = 'roles'; closeSheet(); commit(); window.scrollTo({ top: 0 }); toast(`Роль «${name}» створено`); return;
     }
     case 'editrole': {
       const r = roleById(f.dataset.id); if (!r) return;
-      r.name = val('re-name') || r.name; r.desc = val('re-desc'); r.goal = val('re-goal'); r.c = readColor('re-c', r.c); ui.editRole = null; return commit();
+      r.name = val('re-name') || r.name; r.desc = val('re-desc'); r.goal = val('re-goal'); r.c = readColor('re-c', r.c); r.e = readEmoji('re-e'); ui.editRole = null; return commit();
     }
     case 'addweek': { const text = val('week-text'); if (!text) return; state.tasks.push(newTask({ text, week: ui.week, ...readStars('week-stars') })); persist(); render('week-text'); return; }
     case 'addrw': {
       const name = val('rw-name'); if (!name) return;
-      const r = { id: uid(), name, cost: Math.max(1, num('rw-cost', 25)), createdAt: T, lockedUntil: addDays(T, 7) };
-      state.rewards.push(r); if (!state.mainReward) state.mainReward = r.id; commit(); return;
+      const r = { id: uid(), name, cost: Math.max(1, num('rw-cost', 25)), e: readEmoji('rw-e'), createdAt: T, lockedUntil: addDays(T, 7) };
+      state.rewards.push(r); if (!state.mainReward) state.mainReward = r.id; ui.rwAdd = false; commit(); toast(`«${name}» додано`); return;
     }
     case 'price': {
       const r = state.rewards.find(x => x.id === f.dataset.id), n = Math.max(1, num('price-' + r.id, r.cost));
