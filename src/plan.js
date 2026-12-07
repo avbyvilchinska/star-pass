@@ -160,7 +160,7 @@ function notebookRow(t, w) {
   const sub = [r && roleMark(r) + ' ' + esc(r.name), g && esc(g.title), `${t.stars}${STAR}`].filter(Boolean).join(' · ');
   return `<li class="nbi ${t.done ? 'done' : ''}">
     <div class="sr"><button class="sck" data-a="task" data-id="${t.id}" aria-label="Виконано">${CHECK}</button>
-      <button class="sb" data-a="edit" data-id="${t.id}"><b>${esc(t.text)}</b><small>${sub}</small></button></div>
+      <button class="sb" data-a="edit" data-id="${t.id}"><b>${esc(t.text)}</b><small>${sub}</small></button><button class="sed" data-a="edit" data-id="${t.id}" aria-label="Редагувати справу">${PENCIL}</button></div>
     <div class="dch" role="group" aria-label="Перенести в день">${[...Array(7)].map((_, k) => { const d = addDays(w, k); return `<button class="${d === T ? 'now' : ''}" data-a="setday" data-id="${t.id}" data-d="${d}" title="${DOW[parse(d).getDay()]}, ${fmtShort(d)}">${DOW_S[parse(d).getDay()]}</button>`; }).join('')}</div></li>`;
 }
 /* ---------- перенесення невиконаних справ ---------- */
@@ -186,16 +186,12 @@ function viewWeek() {
       <div><span class="br">[ рутина ]</span><b class="mn">${hDone}<i>/${hNeed}</i></b><span class="pb gold"><i style="width:${hNeed ? hDone / hNeed * 100 : 0}%"></i></span></div></div>`;
   if (isCur) h += carryNote();
   else if (w < weekOf(T)) { const left = tasks.filter(t => !t.done && !t.bonus); if (left.length) h += `<div class="note carry"><span class="grow"><b>${left.length}</b> не виконано</span><button class="btn primary" data-a="carry-week" data-w="${w}">Перенести в поточний</button></div>`; }
-  // блокнот
-  h += `<section class="sec"><header><h2>Блокнот</h2><span>${pool.length ? `${pool.length} без дня` : ''}</span></header>
-    <div class="card nbc"><form class="nb-form addf nbf" data-f="nb"><textarea id="nb-text" rows="1" placeholder="Запиши справу на тиждень"></textarea><button class="rnd solid" type="submit" aria-label="Записати">+</button>
-      <div class="nb-opts addf-opts">${starsField('nb-stars')}${tagFields('nb', ui.nbRole || null, ui.nbGoal || null)}</div></form>
-    ${pool.length ? `<ul class="nbl">${pool.map(t => notebookRow(t, w)).join('')}</ul>` : `<p class="empty" style="margin:12px 2px 2px">${tasks.length ? 'Усе розкладено по днях.' : 'Запиши, що треба зробити цього тижня, а потім обери день.'}</p>`}</div></section>`;
   // розклад
   h += `<section class="sec"><header><h2>Розклад</h2><span class="seg2 sm"><button class="${g === 'days' ? 'on' : ''}" data-a="group" data-g2="days">Дні</button><button class="${g === 'roles' ? 'on' : ''}" data-a="group" data-g2="roles">Ролі</button></span></header>`;
   if (g === 'days') {
     const days = [...Array(7)].map((_, k) => addDays(w, k)).filter(d => tasks.some(t => t.day === d));
-    if (!days.length) h += `<p class="empty" style="margin:0 4px">Поки порожньо. Натисни день під справою в блокноті.</p>`;
+    if (pool.length) h += `<div class="dh"><b>Без дня</b><span class="br">обери день</span></div><div class="card nbc"><ul class="nbl">${pool.map(t => notebookRow(t, w)).join('')}</ul></div>`;
+    if (!days.length && !pool.length) h += `<p class="empty" style="margin:0 4px">Поки порожньо. Натисни + і обери день.</p>`;
     else h += days.map(d => {
       const dd = parse(d), list = tasks.filter(t => t.day === d).sort(byTime);
       return `<div class="dh"><b>${DOW_S[dd.getDay()]}, ${dd.getDate()} ${MON_G[dd.getMonth()]}${d === T ? '<em>сьогодні</em>' : ''}${C.credited[d] ? ' <span class="goal-ok">✓</span>' : ''}</b><span class="br">${list.filter(t => t.done).length}/${list.length}</span></div>
@@ -216,6 +212,7 @@ function viewWeek() {
   h += `<section class="sec"><header><h2>Рутина</h2><span class="row" style="gap:6px"><button class="pill-btn light" data-a="habit-new">+ Рутина</button><button class="pill-btn light" data-a="ch-new">+ Челендж</button></span></header>
     ${habits.length || chAct.length ? `<div class="hgrid">${habits.map(x => habitWeekCard(x, w)).join('')}${chAct.map(c => challengeCard(c, T)).join('')}</div>` : '<p class="empty" style="margin:0 4px">Рутина — те, що робиш щодня або кілька разів на тиждень. Челендж — на строк, наприклад 30 днів.</p>'}
     ${chOld.length ? `<details style="margin-top:10px"><summary class="sub">Завершені челенджі (${chOld.length})</summary><div class="hgrid" style="margin-top:10px">${chOld.map(c => challengeCard(c, T)).join('')}</div></details>` : ''}</section>`;
+  h += `<button class="fab" data-a="fab" aria-label="Нова справа">+</button>`;
   return h + '</div>';
 }
 
@@ -346,28 +343,38 @@ function viewRole(r) {
 const goalById = id => (state.goals || []).find(g => g.id === id);
 const goalsOf = rid => (state.goals || []).filter(g => g.role === rid);
 const activeGoals = rid => goalsOf(rid).filter(g => !g.doneAt && !g.closed);
-function goalProg(g) { const ts = state.tasks.filter(t => t.goal === g.id); return { done: ts.filter(t => t.done).length, all: ts.length }; }
+const isParts = g => g.kind === 'parts' && Array.isArray(g.parts) && g.parts.length;
+function goalProg(g) {
+  const ts = state.tasks.filter(t => t.goal === g.id), td = ts.filter(t => t.done).length;
+  if (isParts(g)) { const done = g.parts.reduce((a, x) => a + Math.min(x.done || 0, x.target), 0), all = g.parts.reduce((a, x) => a + x.target, 0); return { done, all, total: all, parts: true, tasks: ts.length, tasksDone: td, reached: g.parts.every(x => (x.done || 0) >= x.target) }; }
+  return { done: td, all: ts.length, total: g.target || ts.length, parts: false, reached: g.target ? td >= g.target : ts.length > 0 && td === ts.length };
+}
 const endOfMonth = d => { const x = parse(d); return iso(new Date(x.getFullYear(), x.getMonth() + 1, 0)); };
 const addMonths = (d, n) => { const x = parse(d); return iso(new Date(x.getFullYear(), x.getMonth() + n, x.getDate())); };
 const endOfYear = d => d.slice(0, 4) + '-12-31';
 function goalLeft(g) { const n = daysBetween(today(), g.deadline); return n < 0 ? `термін минув ${fmtShort(g.deadline)}` : n === 0 ? 'термін — сьогодні' : `до ${fmtShort(g.deadline)} · ${n} ${plural(n, 'день', 'дні', 'днів')}`; }
 function goalCard(g, opt = {}) {
   const p = goalProg(g), T = today(), over = !g.doneAt && !g.closed && g.deadline < T, r = roleById(g.role);
-  const pct = g.doneAt ? 100 : g.target ? Math.min(100, p.done / g.target * 100) : p.all ? p.done / p.all * 100 : 0;
-  const reached = g.target && p.done >= g.target;
+  const pct = goalPct(g), reached = !g.doneAt && p.reached, live = !g.doneAt && !g.closed;
+  const parts = p.parts ? `<ul class="gparts">${g.parts.map(x => { const n = Math.min(x.done || 0, x.target);
+    return `<li class="${n >= x.target ? 'full' : ''}"><span class="gp-n">${esc(x.name)}</span><span class="gp-bar"><i style="width:${n / x.target * 100}%"></i></span>
+      <span class="gp-ctl">${live ? `<button class="gp-b" data-a="part-dec" data-id="${g.id}" data-p="${x.id}" aria-label="Мінус один" ${n ? '' : 'disabled'}>−</button>` : ''}<span class="gp-v mn">${n}<i>/${x.target}</i></span>${live ? `<button class="gp-b" data-a="part-inc" data-id="${g.id}" data-p="${x.id}" aria-label="Плюс один" ${n >= x.target ? 'disabled' : ''}>+</button>` : ''}</span></li>`; }).join('')}</ul>` : '';
   return `<div class="goal-card ${g.doneAt ? 'won' : ''} ${over ? 'over' : ''} ${g.closed ? 'closed' : ''}" style="--c:${roleColor(g.role) || 'var(--ink)'}">
     <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0">
       ${opt.showRole && r ? `<span class="rtag" style="--rc:${roleColor(r.id) || 'var(--ink)'}">${esc(r.name)}</span> ` : ''}<b class="g-title">🎯 ${esc(g.title)}</b>
       <p class="sub" style="margin:2px 0 0">${g.doneAt ? `досягнуто ${fmtShort(g.doneAt)}` : g.closed ? 'закрито' : goalLeft(g)}${g.reward ? ` · 🎁 ${esc(g.reward)}` : ''}</p></div>
       <button class="icon-btn" data-a="goal-edit" data-id="${g.id}" aria-label="Редагувати ціль">⋯</button></div>
     <div class="bar ${g.doneAt ? 'good' : ''}" style="margin-top:8px"><i style="width:${pct}%"></i></div>
-    <div class="row" style="justify-content:space-between;margin-top:6px;gap:8px"><span class="sub">${g.target ? `${p.done} з ${g.target}` : `${p.done}/${p.all} справ`}</span>
+    ${parts}
+    ${!p.parts && live && !p.all ? `<p class="sub g-hint">Прогрес рахується зі справ цієї цілі.</p>` : ''}
+    <div class="row g-foot"><span class="sub">${p.parts ? `${Math.round(pct)}% · ${p.done} з ${p.total}` : g.target ? `${p.done} з ${g.target} справ` : `${p.done} з ${p.all} справ`}</span>
+      ${live && !p.parts ? `<button class="link" data-a="goal-task" data-id="${g.id}">+ Справа</button>` : ''}
       ${g.doneAt ? `<button class="link" data-a="goal-undo" data-id="${g.id}">Повернути в роботу</button>` : g.closed ? `<button class="link" data-a="goal-reopen" data-id="${g.id}">Відкрити знову</button>` : `<button class="btn ${reached ? 'star' : ''}" data-a="goal-done" data-id="${g.id}">Досягнуто</button>`}</div>
     ${over ? `<div class="row g-over"><span class="sub" style="flex:1;min-width:120px">Термін минув.</span><button class="btn" data-a="goal-edit" data-id="${g.id}">Продовжити</button><button class="btn ghost" data-a="goal-close" data-id="${g.id}">Закрити</button></div>` : ''}
   </div>`;
 }
 function openGoalSheet(id, roleId) {
-  const g = id ? goalById(id) : null, rid = g ? g.role : roleId, r = roleById(rid), T = today();
+  const g = id ? goalById(id) : null, rid = g ? g.role : roleId, r = roleById(rid), T = today(), kind = g && isParts(g) ? 'parts' : 'tasks';
   const presets = [['Кінець місяця', endOfMonth(T)], ['3 місяці', addMonths(T, 3)], ['Пів року', addMonths(T, 6)], ['Кінець року', endOfYear(T)]];
   openSheet(`<form class="stack" style="gap:14px" data-f="goal" data-id="${g ? g.id : ''}" data-role="${rid || ''}">
     <div><h3>${g ? 'Ціль' : 'Нова ціль'}${r ? ` · ${roleMark(r)} ${esc(r.name)}` : ''}</h3></div>
@@ -375,9 +382,18 @@ function openGoalSheet(id, roleId) {
     <label class="field"><span class="label">Ціль</span><input type="text" id="gl-title" value="${g ? esc(g.title) : ''}" placeholder="Скласти іспит з ПДР" maxlength="100"></label>
     <div class="field"><span class="label">Термін</span><div class="row" style="gap:6px">${presets.map(([l, d]) => `<button type="button" class="btn" data-a="goal-preset" data-d="${d}">${l}</button>`).join('')}</div>
       <input type="date" id="gl-deadline" value="${g ? g.deadline : endOfMonth(T)}" style="margin-top:6px;max-width:220px"></div>
-    <label class="field"><span class="label">Число <span class="sub">(напр. 12 книг)</span></span><input type="number" id="gl-target" min="1" max="9999" value="${g && g.target ? g.target : ''}" placeholder="Без числа" style="max-width:160px"></label>
+    <div class="field"><span class="label">Як рахувати прогрес</span>
+      <div class="seg2 wide gl-kind"><button type="button" class="${kind === 'tasks' ? 'on' : ''}" data-a="gl-kind" data-k="tasks">Через справи</button><button type="button" class="${kind === 'parts' ? 'on' : ''}" data-a="gl-kind" data-k="parts">Підцілі з числами</button></div>
+      <input type="hidden" id="gl-kind" value="${kind}">
+      <p class="sub gl-kd" data-k="tasks" ${kind === 'tasks' ? '' : 'hidden'}>Прогрес — скільки справ цієї цілі виконано. Підходить для цілей, які не порахуєш числом.</p>
+      <div class="gl-kd stack" data-k="parts" style="gap:8px" ${kind === 'parts' ? '' : 'hidden'}><p class="sub" style="margin:0">Розбий ціль на частини й постав кожній число. Виконане відмічатимеш сам.</p>
+        <div class="gp-ed" id="gp-ed">${(g && isParts(g) ? g.parts : [{ id: '', name: '', target: '' }]).map(x => gpRow(x)).join('')}</div>
+        <button type="button" class="btn ghost gp-add" data-a="gp-add">+ Підціль</button></div></div>
     <label class="field"><span class="label">Нагорода за ціль</span><input type="text" id="gl-reward" value="${g ? esc(g.reward || '') : ''}" placeholder="Нові кросівки" maxlength="80"></label>
     <div class="row"><button class="btn primary" type="submit">${g ? 'Зберегти' : 'Додати ціль'}</button>${g ? `<button class="btn ghost danger" type="button" data-a="goal-del" data-id="${g.id}">${ui.armed['gd' + g.id] ? 'Точно? Справи залишаться' : 'Видалити ціль'}</button>` : ''}</div></form>`, '#gl-title');
+}
+function gpRow(x) {
+  return `<div class="gp-row" data-pid="${x.id || ''}"><input type="text" class="gp-name" value="${esc(x.name || '')}" placeholder="Реферати" maxlength="60" aria-label="Підціль"><input type="number" class="gp-target" value="${x.target || ''}" min="1" max="99999" inputmode="numeric" placeholder="10" aria-label="Скільки"><button type="button" class="gp-x" data-a="gp-del" aria-label="Прибрати">×</button></div>`;
 }
 function openGoalWon(g) {
   openSheet(`<div class="won"><div class="goal-won-ico">🎯</div><span class="label">Ціль досягнута</span><h2>${esc(g.title)}</h2>

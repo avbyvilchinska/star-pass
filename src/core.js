@@ -19,6 +19,7 @@ const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m;
 const fmtHM = m => z(Math.floor(m / 60)) + ':' + z(m % 60);
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 const dayWord = n => n + ' ' + plural(n, 'день', 'дні', 'днів');
+const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 const STAR_PATH = 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z';
 const STAR_SVG = `<svg class="star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
@@ -203,6 +204,10 @@ const CLOUD = !!(CFG.apiKey && CFG.projectId && !String(CFG.apiKey).includes('В
 const DEVICE = uid() + uid();
 let state = emptyState();
 let loaded = false, fb = null, account = null, unwatch = null;
+let guest = false;
+try { guest = CLOUD && localStorage.getItem(LKEY + ':guest') === '1'; } catch (e) {}
+const isLocal = () => !CLOUD || guest;
+function setGuest(on) { guest = on; try { if (on) localStorage.setItem(LKEY + ':guest', '1'); else localStorage.removeItem(LKEY + ':guest'); } catch (e) {} }
 let lastSaved = null, rev = 0, pending = 0, saveTimer = null;
 let ui = { tab: 'today', week: weekOf(today()), armed: {}, gate: 'loading', authMode: 'register', authMsg: '', authErr: '', pendingImport: null, editPrice: null, onb: null };
 try { const t = localStorage.getItem(LKEY + ':tab'); if (['today', 'week', 'calendar', 'roles', 'rewards', 'profile'].includes(t)) ui.tab = t; } catch (e) {}
@@ -253,7 +258,12 @@ async function fetchRemote(data) {
 async function openAccount() {
   showGate('loading');
   const snap = await fb.fs.getDoc(mainRef());
-  if (!snap.exists()) { state = emptyState(); startOnboarding(); return; }
+  if (!snap.exists()) {
+    const l = ui.fromGuest ? readLocal() : null; ui.fromGuest = false;
+    if (l && l.onboarded) { adoptState(l); toast('Прогрес із гостьового режиму перенесено в акаунт'); return; }
+    state = emptyState(); startOnboarding(); return;
+  }
+  ui.fromGuest = false;
   const changed = await fetchRemote(snap.data());
   if (!state.onboarded) { startOnboarding(); return; }
   startApp(changed);
@@ -277,7 +287,7 @@ function persist() {
 }
 function flush() {
   clearTimeout(saveTimer); saveTimer = null;
-  if (!CLOUD) {
+  if (isLocal()) {
     try { localStorage.setItem(LKEY, JSON.stringify(state)); setSave('Лише в цьому браузері'); } catch (e) { setSave('Не збереглося'); }
     return;
   }

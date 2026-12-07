@@ -19,7 +19,7 @@ function landing() {
     <section class="hero"><div>
       <h1>Ким ти хочеш <em>стати?</em></h1>
       <p>Обери свої ролі, постав цілі й плануй тиждень. За кожну справу — зірки, за зірки — винагорода, яку ти сам собі обрав.</p>
-      <div class="land-cta"><button class="btn primary big" data-g="auth" data-m="register">Почати безкоштовно</button></div>
+      <div class="land-cta"><button class="btn primary big" data-g="auth" data-m="register">Почати безкоштовно</button><button class="btn big" data-g="guest">Спробувати без акаунта</button></div>
       <p class="sub" style="margin-top:12px">+5${STAR} на старт</p></div>
       <div class="hero-demo" aria-hidden="true">
         <div class="mock"><span class="label">Роль</span><div class="mock-t"><span class="sdot" style="background:var(--s1)"></span>Спортсмен</div><p class="sub" style="margin:2px 0 8px">🎯 Пробігти 10 км · до березня</p><div class="bar"><i style="width:60%"></i></div></div>
@@ -27,7 +27,7 @@ function landing() {
         <div class="mock"><span class="label">Винагорода</span><div class="mock-t">Кіно з друзями</div><div class="bar"><i style="width:78%"></i></div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="num">31 / 40${STAR}</span><span class="hint">≈ 2 дні</span></div></div>
       </div></section>
     <section class="flow">${[['Роль', 'ким хочеш бути'], ['Ціль', 'що і до коли'], ['Тиждень', 'план справ'], ['Сьогодні', '3 справи'], ['Зірки', 'за кожну'], ['Винагорода', 'твоя']].map(([a, b], i) => `<div><span class="step-n">0${i + 1}</span><b>${a}</b><span class="sub">${b}</span></div>`).join('')}</section>
-    <div class="land-cta" style="justify-content:center;margin-top:28px"><button class="btn primary big" data-g="auth" data-m="register">Почати</button></div>
+    <div class="land-cta" style="justify-content:center;margin-top:28px"><button class="btn primary big" data-g="auth" data-m="register">Почати</button><button class="btn big" data-g="guest">Без акаунта</button></div>
     <p class="land-foot">Зоряний шлях</p></div>`;
 }
 function authView() {
@@ -43,12 +43,13 @@ function authView() {
       <p class="err" id="auth-err" role="alert">${esc(ui.authErr)}</p><p class="ok">${esc(ui.authMsg)}</p>
       <button class="btn primary big" type="submit" id="auth-submit">${m === 'login' ? 'Увійти' : m === 'register' ? 'Створити акаунт' : 'Надіслати лист'}</button>
     </form>
+    ${m !== 'reset' ? '<button class="link" data-g="guest">Продовжити без акаунта →</button>' : ''}
     ${m === 'login' ? '<button class="link" data-g="mode-auth" data-m="reset">Забув пароль?</button>' : m === 'reset' ? '<button class="link" data-g="mode-auth" data-m="login">← До входу</button>' : ''}
   </div></div>`;
 }
 const ROLE_PRESETS = ['Студент', 'Спортсмен', 'Друг', 'Професіонал', 'Сімʼянин', 'Творець', 'Здорова людина', 'Читач'];
 function startOnboarding() {
-  ui.onb = { step: 1, roles: [], roleCustom: '', picks: ['coffee'], custom: '', customCost: 30, tasks: ['', '', ''], troles: [0, 0, 0] };
+  ui.onb = { step: 1, roles: [], roleCustom: '', picks: ['coffee'], custom: '', customCost: 30, tasks: [''], troles: [0], stars: ['easy'] };
   showGate('onboard');
 }
 function onboardView() {
@@ -56,7 +57,7 @@ function onboardView() {
   const head = `<div class="row" style="justify-content:space-between"><div class="gate-brand">${LOGO}<span>Зоряний шлях</span></div>${dots}</div>`;
   let body = '';
   if (o.step === 1) {
-    const loc = CLOUD ? readLocal() : null, extra = o.roles.filter(r => !ROLE_PRESETS.includes(r));
+    const loc = CLOUD && !guest ? readLocal() : null, extra = o.roles.filter(r => !ROLE_PRESETS.includes(r));
     body = `<div><h2>Ким ти хочеш бути?</h2><p class="sub">Обери 1–3 ролі. Решту додаси потім.</p></div>
       <div class="pick roles-pick">${[...ROLE_PRESETS, ...extra].map(r => `<button type="button" class="${o.roles.includes(r) ? 'on' : ''}" data-g="onb-role" data-k="${esc(r)}"><span>${esc(r)}</span></button>`).join('')}</div>
       <form class="row" data-g-form="onb-role-add" style="flex-wrap:nowrap"><input type="text" id="onb-role-c" placeholder="Своя роль" maxlength="40" style="flex:1;min-width:0" aria-label="Своя роль"><button class="btn" type="submit">+</button></form>
@@ -70,10 +71,10 @@ function onboardView() {
       <div class="row" style="justify-content:space-between"><button class="btn ghost" data-g="onb-back">Назад</button><button class="btn primary big" data-g="onb-next">Далі</button></div>`;
   } else {
     const ph = ['Пробіжка 20 хв', '10 сторінок книги', 'Розібрати конспект'];
-    body = `<div><h2>3 справи на сьогодні</h2><p class="sub">Виконаєш — день зараховано, +2${STAR}.</p></div>
-      <div class="stack" style="gap:10px">${[0, 1, 2].map(i => `<div class="onb-task"><input type="text" id="onb-t${i}" value="${esc(o.tasks[i])}" placeholder="${ph[i]}" aria-label="Справа ${i + 1}">
+    body = `<div><h2>Справи на сьогодні</h2><p class="sub">Почни хоча б з однієї. Решту додаси тут або потім.</p></div>
+      <div class="stack" style="gap:10px">${o.tasks.map((_, i) => `<div class="onb-task"><input type="text" id="onb-t${i}" value="${esc(o.tasks[i])}" placeholder="${ph[i % 3]}" aria-label="Справа ${i + 1}">
         <div class="row" style="gap:6px;flex-wrap:nowrap"><select id="onb-r${i}" aria-label="Роль">${o.roles.map((r, k) => `<option value="${k}" ${k === (o.troles[i] || 0) ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
-        <select id="onb-s${i}" aria-label="Складність">${Object.entries(DIFF).map(([k, d]) => `<option value="${k}" ${k === ((o.stars || [])[i] || (i === 1 ? 'med' : 'easy')) ? 'selected' : ''}>${d.name} · ${d.stars}${STAR}</option>`).join('')}</select></div></div>`).join('')}</div>
+        <select id="onb-s${i}" aria-label="Складність">${Object.entries(DIFF).map(([k, d]) => `<option value="${k}" ${k === ((o.stars || [])[i] || 'easy') ? 'selected' : ''}>${d.name} · ${d.stars}${STAR}</option>`).join('')}</select></div></div>`).join('')}${o.tasks.length < 7 ? `<button type="button" class="btn ghost" data-g="onb-task-add" style="align-self:flex-start">+ Додати ще справу</button>` : ''}</div>
       <p class="err" id="onb-err"></p>
       <div class="row" style="justify-content:space-between"><button class="btn ghost" data-g="onb-back">Назад</button><button class="btn star big" data-g="onb-finish">Почати · +5${STAR}</button></div>`;
   }
@@ -95,7 +96,7 @@ function renderGate() {
 function saveOnbInputs() {
   const o = ui.onb, v = id => document.getElementById(id);
   if (v('onb-custom')) { o.custom = v('onb-custom').value.trim(); o.customCost = Math.max(1, parseInt(v('onb-custom-cost').value, 10) || 30); }
-  if (v('onb-t0')) { o.tasks = [0, 1, 2].map(i => v('onb-t' + i).value.trim()); o.stars = [0, 1, 2].map(i => v('onb-s' + i).value); o.troles = [0, 1, 2].map(i => +v('onb-r' + i).value || 0); }
+  if (v('onb-t0')) { const n = o.tasks.map((_, i) => i); o.tasks = n.map(i => v('onb-t' + i).value.trim()); o.stars = n.map(i => v('onb-s' + i).value); o.troles = n.map(i => +v('onb-r' + i).value || 0); }
 }
 function finishOnboarding() {
   saveOnbInputs();
@@ -129,7 +130,7 @@ function startApp(changed) {
   if (!state.mode) { state.mode = 'basic'; changed = true; }
   watchRemote();
   showApp();
-  setSave(!CLOUD ? 'Лише в цьому браузері' : pending ? 'Зберігаю…' : 'Збережено');
+  setSave(isLocal() ? 'Лише в цьому браузері' : pending ? 'Зберігаю…' : 'Збережено');
   if (changed) persist();
   const p = checkInactivity();
   if (p) { render(); openPenalty(p); }
@@ -288,6 +289,7 @@ document.addEventListener('click', async e => {
     const k = g.dataset.g;
     if (k === 'auth' || k === 'mode-auth') { ui.authMode = g.dataset.m; ui.authErr = ''; ui.authMsg = ''; const em = document.getElementById('auth-email'); if (em) ui.lastEmail = em.value.trim(); showGate('auth'); }
     else if (k === 'landing') showGate('landing');
+    else if (k === 'guest') { setGuest(true); enterLocal(); }
     else if (k === 'google') { ui.authErr = ''; await googleSignIn(); }
     else if (k === 'showpw') { const p = document.getElementById('auth-pass'); p.type = p.type === 'password' ? 'text' : 'password'; g.textContent = p.type === 'password' ? 'показати' : 'сховати'; }
     else if (k === 'logout') { if (fb) fb.auth.signOut(fb.au); }
@@ -298,6 +300,7 @@ document.addEventListener('click', async e => {
       if (o.step === 2 && !o.picks.length && !o.custom) { toast('Обери хоча б одну винагороду'); return; }
       o.step++; renderGate();
     }
+    else if (k === 'onb-task-add') { saveOnbInputs(); const o = ui.onb; o.tasks.push(''); o.stars.push('easy'); o.troles.push(o.troles[0] || 0); renderGate(); const el = document.getElementById('onb-t' + (o.tasks.length - 1)); if (el) el.focus(); }
     else if (k === 'onb-back') { saveOnbInputs(); ui.onb.step--; renderGate(); }
     else if (k === 'onb-pick') { saveOnbInputs(); const o = ui.onb, i = o.picks.indexOf(g.dataset.k); if (i >= 0) o.picks.splice(i, 1); else if (o.picks.length < 3) o.picks.push(g.dataset.k); else toast('Максимум 3 — решту додаси потім'); renderGate(); }
     else if (k === 'onb-role') { const o = ui.onb, r = g.dataset.k, i = o.roles.indexOf(r); if (i >= 0) o.roles.splice(i, 1); else if (o.roles.length < 3) o.roles.push(r); else toast('Максимум 3 — решту додаси потім'); renderGate(); }
@@ -320,11 +323,12 @@ document.addEventListener('click', async e => {
     }
     case 'stars': { const seq = [1, 2, 3, 5, 10]; task.stars = seq[(seq.indexOf(task.stars) + 1) % seq.length]; return commit(); }
     case 'edit': return openTaskSheet(id);
+    case 'day-hist': return openDayHistory(b.dataset.d);
     case 'settoday': task.day = T; task.week = weekOf(T); return commit();
     case 'go': return goTab(b.dataset.tab);
     case 'role-new': return openRoleSheet();
     case 'roles-span': ui.rolesSpan = b.dataset.s; return render();
-    case 'fab': return openQuickAdd(today(), null);
+    case 'fab': { const T0 = today(); return openQuickAdd(ui.tab === 'week' && ui.week !== weekOf(T0) ? ui.week : T0, null); }
     case 'goal-open': { const g = goalById(id); if (!g) return; ui.tab = 'roles'; ui.role = g.role; ui.editRole = null; render(); window.scrollTo({ top: 0 }); return; }
     case 'goal-new-any': { const rs = state.roles || []; if (!rs.length) { toast('Спершу створи роль — ціль належить ролі'); return goTab('roles'); } return openGoalSheet(null, rs.length === 1 ? rs[0].id : null); }
     case 'rw-add': ui.rwAdd = !ui.rwAdd; return render(ui.rwAdd ? 'rw-name' : null);
@@ -368,6 +372,8 @@ document.addEventListener('click', async e => {
     case 'set-mode': if (state.mode !== b.dataset.m) { state.mode = b.dataset.m; commit(); toast(state.mode === 'hard' ? 'Режим: важкий — тільки ти і твоя дисципліна' : 'Режим: базовий'); } return;
     case 'verify': try { await fb.auth.sendEmailVerification(account); toast('Лист надіслано на ' + account.email); } catch (er) { toast(authError(er)); } return;
     case 'pwreset': try { await fb.auth.sendPasswordResetEmail(fb.au, account.email); toast('Посилання для зміни пароля надіслано на ' + account.email); } catch (er) { toast(authError(er)); } return;
+    case 'guest-signup': if (saveTimer) flush(); loaded = false; ui.fromGuest = true; setGuest(false); ui.authMode = 'register'; ui.authErr = ''; ui.authMsg = ''; ui.tab = 'today'; showGate('auth'); return;
+    case 'guest-exit': if (saveTimer) flush(); loaded = false; setGuest(false); ui.tab = 'today'; state = emptyState(); showGate('landing'); return;
     case 'logout': if (saveTimer) flush(); ui.tab = 'today'; await fb.auth.signOut(fb.au); return;
     case 'export': return exportBackup();
     case 'imp-yes': state = ui.pendingImport; state.onboarded = true; if (!state.mode) state.mode = 'basic'; ui.pendingImport = null; commit(); toast('Дані відновлено з файлу'); return;
@@ -389,13 +395,13 @@ document.addEventListener('click', async e => {
     case 'g-off': return gDisconnect(false);
     case 'g-off-del': if (arm('gdel')) gDisconnect(true); return;
     case 'group': ui.group = b.dataset.g2; return render();
-    case 'carry': { const W = weekOf(T), list = leftovers(); list.forEach(x => moveToWeek(x, W)); ui.week = W; commit(); toast(`Перенесено ${list.length} ${plural(list.length, 'справу', 'справи', 'справ')} у блокнот цього тижня — розклади їх по днях`); return; }
+    case 'carry': { const W = weekOf(T), list = leftovers(); list.forEach(x => moveToWeek(x, W)); ui.week = W; commit(); toast(`Перенесено ${list.length} ${plural(list.length, 'справу', 'справи', 'справ')} у цей тиждень — обери їм дні`); return; }
     case 'carry-week': { const W = weekOf(T), list = state.tasks.filter(x => x.week === b.dataset.w && !x.done && !x.bonus); list.forEach(x => moveToWeek(x, W)); ui.week = W; commit(); toast(`Перенесено ${list.length} ${plural(list.length, 'справу', 'справи', 'справ')} у поточний тиждень`); return; }
     case 'carry-later': state.carrySeen = weekOf(T); return commit();
     case 'carry-one': {
       if (!task) return;
       const W = weekOf(T); let nw = addDays(task.week, 7); if (nw < W) nw = W;
-      moveToWeek(task, nw); closeSheet(); commit(); toast(`«${task.text}» — у блокноті тижня ${fmtRange(nw)}`); return;
+      moveToWeek(task, nw); closeSheet(); commit(); toast(`«${task.text}» — перенесено на тиждень ${fmtRange(nw)}`); return;
     }
     case 'setday': if (task) { task.day = b.dataset.d; task.week = weekOf(b.dataset.d); commit(); } return;
     case 'topool': if (task) { task.day = null; task.time = null; commit(); } return;
@@ -426,6 +432,13 @@ document.addEventListener('click', async e => {
     case 'role-edit': ui.editRole = ui.editRole ? null : id; return render();
     case 'goal-new': return openGoalSheet(null, b.dataset.role);
     case 'goal-edit': return openGoalSheet(id);
+    case 'gl-kind': { const k = b.dataset.k, f = b.closest('form'); f.querySelector('#gl-kind').value = k; f.querySelectorAll('[data-a=gl-kind]').forEach(x => x.classList.toggle('on', x === b)); f.querySelectorAll('.gl-kd').forEach(x => { x.hidden = x.dataset.k !== k; }); if (k === 'parts') { const n = f.querySelector('.gp-name'); if (n && !n.value) n.focus(); } return; }
+    case 'gp-add': { const ed = document.getElementById('gp-ed'); ed.insertAdjacentHTML('beforeend', gpRow({})); ed.lastElementChild.querySelector('.gp-name').focus(); return; }
+    case 'gp-del': { const row = b.closest('.gp-row'), ed = row.parentElement; if (ed.children.length > 1) row.remove(); else { row.querySelectorAll('input').forEach(x => { x.value = ''; }); } return; }
+    case 'part-inc': case 'part-dec': { const g = goalById(id), x = g && (g.parts || []).find(y => y.id === b.dataset.p); if (!x) return;
+      x.done = Math.max(0, Math.min(x.target, (x.done || 0) + (a === 'part-inc' ? 1 : -1))); commit();
+      if (a === 'part-inc' && goalProg(g).reached) toast('Усі підцілі виконано — познач ціль досягнутою'); return; }
+    case 'goal-task': { const g = goalById(id); if (!g) return; return openQuickAdd(today(), null, { role: g.role, goal: g.id }); }
     case 'goal-preset': { const el = document.getElementById('gl-deadline'); if (el) el.value = b.dataset.d; return; }
     case 'goal-done': { const g = goalById(id); if (!g) return; g.doneAt = T; g.closed = false; commit(); openGoalWon(g); return; }
     case 'goal-undo': { const g = goalById(id); if (g) { g.doneAt = null; commit(); } return; }
@@ -497,8 +510,21 @@ document.addEventListener('submit', e => {
     }
     case 'goal': {
       const title = val('gl-title'); if (!title) { document.getElementById('gl-title').focus(); return; }
-      const deadline = document.getElementById('gl-deadline').value || endOfMonth(T), tg = parseInt(document.getElementById('gl-target').value, 10);
-      const data = { title, deadline, target: tg > 0 ? tg : null, reward: val('gl-reward') };
+      const deadline = document.getElementById('gl-deadline').value || endOfMonth(T), kind = document.getElementById('gl-kind').value, old = f.dataset.id ? goalById(f.dataset.id) : null;
+      const data = { title, deadline, reward: val('gl-reward'), kind, parts: [] };
+      if (kind === 'parts') {
+        const prev = old && Array.isArray(old.parts) ? old.parts : [];
+        for (const row of f.querySelectorAll('.gp-row')) {
+          const name = row.querySelector('.gp-name').value.trim(), n = parseInt(row.querySelector('.gp-target').value, 10);
+          if (!name && !n) continue;
+          if (!name) { toast('Назви кожну підціль'); row.querySelector('.gp-name').focus(); return; }
+          if (!(n > 0)) { toast('Вкажи число для «' + name + '»'); row.querySelector('.gp-target').focus(); return; }
+          const was = prev.find(x => x.id === row.dataset.pid);
+          data.parts.push({ id: was ? was.id : uid(), name, target: Math.min(99999, n), done: was ? Math.min(was.done || 0, n) : 0 });
+        }
+        if (!data.parts.length) { toast('Додай хоча б одну підціль'); const x = f.querySelector('.gp-name'); if (x) x.focus(); return; }
+        data.target = null;
+      } else if (!old || old.kind === 'parts') data.target = null;
       const g = f.dataset.id && goalById(f.dataset.id);
       if (g) { Object.assign(g, data); if (g.closed && deadline >= T) g.closed = false; }
       else { const rid = f.dataset.role || val('gl-role'); if (!roleById(rid)) { toast('Обери роль'); return; } state.goals.push({ id: uid(), role: rid, createdAt: T, doneAt: null, closed: false, ...data }); }
@@ -547,7 +573,7 @@ document.addEventListener('submit', e => {
     }
     case 'quick': {
       const text = val('qa-text'); if (!text) { document.getElementById('qa-text').focus(); return; }
-      const day = f.dataset.day;
+      const day = (document.getElementById('qa-day') || {}).value || f.dataset.day;
       state.tasks.push(newTask({ text, day, time: document.getElementById('qa-time').value || null, dur: +document.getElementById('qa-dur').value || 60, ...readStars('qa-stars'), ...readTags('qa') }));
       closeSheet(); commit(); return;
     }
@@ -632,13 +658,14 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (loaded && !document.getElementById('app').hidden && !drag && document.getElementById('sheet').hidden && ui.tab === 'calendar') render(); }, 5 * 60 * 1000);
 
 /* ================= boot ================= */
+function enterLocal() {
+  const l = readLocal();
+  if (!l || !l.onboarded) { state = emptyState(); startOnboarding(); return; }
+  let raw = null; try { raw = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
+  state = l; startApp(!raw || raw.v !== l.v);
+}
 async function boot() {
-  if (!CLOUD) {
-    const l = readLocal();
-    if (!l || !l.onboarded) { state = emptyState(); startOnboarding(); return; }
-    let raw = null; try { raw = JSON.parse(localStorage.getItem(LKEY)); } catch (e) {}
-    state = l; startApp(!raw || raw.v !== l.v); return;
-  }
+  if (!CLOUD) { enterLocal(); return; }
   showGate('loading');
   try { await loadFirebase(); }
   catch (e) { ui.authErr = 'Не вдалося завантажити Firebase. Перевір інтернет і онови сторінку.'; showGate('error'); return; }
@@ -646,7 +673,8 @@ async function boot() {
   fb.auth.onAuthStateChanged(fb.au, async user => {
     if (unwatch) { unwatch(); unwatch = null; }
     account = user; loaded = false; lastSaved = null; ui.authErr = ''; closeSheet();
-    if (!user) { state = emptyState(); showGate('landing'); return; }
+    if (!user) { if (guest) { enterLocal(); return; } state = emptyState(); showGate('landing'); return; }
+    if (guest) { if (saveTimer) flush(); setGuest(false); }
     try { await openAccount(); } catch (e) { ui.authErr = authError(e); showGate('error'); }
   });
 }
