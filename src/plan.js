@@ -367,10 +367,23 @@ function goalCard(g, opt = {}) {
     <div class="bar ${g.doneAt ? 'good' : ''}" style="margin-top:8px"><i style="width:${pct}%"></i></div>
     ${parts}
     ${!p.parts && live && !p.all ? `<p class="sub g-hint">Прогрес рахується зі справ цієї цілі.</p>` : ''}
+    ${goalPlan(g, live)}
     <div class="row g-foot"><span class="sub">${p.parts ? `${Math.round(pct)}% · ${p.done} з ${p.total}` : g.target ? `${p.done} з ${g.target} справ` : `${p.done} з ${p.all} справ`}</span>
       ${live && !p.parts ? `<button class="link" data-a="goal-task" data-id="${g.id}">+ Справа</button>` : ''}
       ${g.doneAt ? `<button class="link" data-a="goal-undo" data-id="${g.id}">Повернути в роботу</button>` : g.closed ? `<button class="link" data-a="goal-reopen" data-id="${g.id}">Відкрити знову</button>` : `<button class="btn ${reached ? 'star' : ''}" data-a="goal-done" data-id="${g.id}">Досягнуто</button>`}</div>
     ${over ? `<div class="row g-over"><span class="sub" style="flex:1;min-width:120px">Термін минув.</span><button class="btn" data-a="goal-edit" data-id="${g.id}">Продовжити</button><button class="btn ghost" data-a="goal-close" data-id="${g.id}">Закрити</button></div>` : ''}
+  </div>`;
+}
+/* план цілі: необовʼязковий список кроків «як дійти». Тап — закреслити, × — прибрати. На зірки й прогрес не впливає. */
+function goalPlan(g, live) {
+  const st = g.plan || [], n = st.filter(x => x.done).length;
+  const open = st.length ? !(ui.planShut || {})[g.id] : !!(ui.planOpen || {})[g.id];
+  if (!st.length && !live) return '';
+  if (!st.length && !open) return `<button class="link gplan-new" data-a="plan-toggle" data-id="${g.id}">+ План: як дійти до цілі</button>`;
+  return `<div class="gplan">
+    ${st.length ? `<button class="gplan-h" data-a="plan-toggle" data-id="${g.id}" aria-expanded="${open}"><span>План</span><span class="sub">${n} з ${st.length}</span><i>${open ? '▴' : '▾'}</i></button>` : `<span class="label">План</span>`}
+    ${open ? `${st.length ? `<ul class="gplan-l">${st.map(x => `<li class="${x.done ? 'done' : ''}"><button class="pl-c" data-a="plan-step" data-id="${g.id}" data-s="${x.id}" aria-pressed="${!!x.done}"><span class="pl-box">${x.done ? '✓' : ''}</span><span class="pl-t">${esc(x.text)}</span></button>${live ? `<button class="pl-x" data-a="plan-del" data-id="${g.id}" data-s="${x.id}" aria-label="Прибрати крок">×</button>` : ''}</li>`).join('')}</ul>` : ''}
+    ${live ? `<form class="pl-add" data-f="plan-add" data-id="${g.id}"><input type="text" id="pl-${g.id}" placeholder="${st.length ? 'Ще крок' : 'Перший крок, напр. «Розписати ідеї»'}" maxlength="100" aria-label="Новий крок"><button class="btn" type="submit" aria-label="Додати крок">+</button></form>` : ''}` : ''}
   </div>`;
 }
 function openGoalSheet(id, roleId) {

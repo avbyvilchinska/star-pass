@@ -440,6 +440,10 @@ document.addEventListener('click', async e => {
     case 'part-inc': case 'part-dec': { const g = goalById(id), x = g && (g.parts || []).find(y => y.id === b.dataset.p); if (!x) return;
       x.done = Math.max(0, Math.min(x.target, (x.done || 0) + (a === 'part-inc' ? 1 : -1))); commit();
       if (a === 'part-inc' && goalProg(g).reached) toast('Усі підцілі виконано — познач ціль досягнутою'); return; }
+    case 'plan-toggle': { const g = goalById(id); if (!g) return; const k = (g.plan || []).length ? 'planShut' : 'planOpen'; ui[k] = ui[k] || {}; ui[k][id] = !ui[k][id]; render((g.plan || []).length ? null : 'pl-' + id); return; }
+    case 'plan-step': { const g = goalById(id), x = g && (g.plan || []).find(y => y.id === b.dataset.s); if (!x) return; x.done = !x.done; commit();
+      if (x.done && g.plan.every(y => y.done)) toast('Усі кроки плану зроблено. Якщо ціль досягнута, познач її'); return; }
+    case 'plan-del': { const g = goalById(id); if (!g) return; g.plan = (g.plan || []).filter(y => y.id !== b.dataset.s); commit(); return; }
     case 'goal-task': { const g = goalById(id); if (!g) return; return openQuickAdd(today(), null, { role: g.role, goal: g.id }); }
     case 'goal-preset': { const el = document.getElementById('gl-deadline'); if (el) el.value = b.dataset.d; return; }
     case 'goal-done': { const g = goalById(id); if (!g) return; g.doneAt = T; g.closed = false; commit(); openGoalWon(g); return; }
@@ -476,6 +480,8 @@ document.addEventListener('submit', e => {
   const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
   const num = (id, d) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? d : Math.max(0, n); };
   switch (f.dataset.f) {
+    case 'plan-add': { const g = goalById(f.dataset.id), el = f.querySelector('input'), text = el ? el.value.trim().slice(0, 100) : ''; if (!g || !text) return;
+      (g.plan = g.plan || []).push({ id: uid(), text, done: false }); persist(); render('pl-' + g.id); return; }
     case 'addtoday': { const text = val('today-text'); if (!text) return; state.tasks.push(newTask({ text, day: T, ...readStars('today-stars'), ...readTags('today') })); persist(); render('today-text'); return; }
     case 'addplan': {
       const k = f.dataset.key, id = 'ap-' + k, text = val(id); if (!text) return;

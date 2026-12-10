@@ -1319,6 +1319,25 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .gt-w{text-align:right;min-width:0}
   .gt-d::before,.gt-w::before{content:attr(data-l);display:block;font-family:Onest,sans-serif;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
 }
+
+/* v12: план цілі */
+.gplan-new{display:block;margin-top:10px;font-size:.9rem}
+.gplan{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.gplan-h{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--fg);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.gplan-h .sub{font-weight:400}
+.gplan-h i{font-style:normal;margin-left:auto;color:var(--faint)}
+.gplan-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.gplan-l li{display:flex;align-items:flex-start;gap:4px}
+.pl-c{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;background:none;border:0;padding:6px 0;color:var(--fg);font:inherit;font-size:.93rem;text-align:left;cursor:pointer}
+.pl-box{flex:none;width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 1.5px var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:700;margin-top:1px}
+.pl-t{overflow-wrap:anywhere;min-width:0}
+.gplan-l li.done .pl-box{background:var(--good,#1F8A55);color:#fff;box-shadow:none}
+.gplan-l li.done .pl-t{text-decoration:line-through;color:var(--faint)}
+.pl-x{flex:none;width:28px;height:28px;border:0;background:none;color:var(--faint);font-size:1.1rem;cursor:pointer;border-radius:50%;padding:0}
+.pl-add{display:flex;gap:6px}
+.pl-add input{flex:1;min-width:0}
+.pl-add .btn{flex:none;width:40px;padding:0;justify-content:center}
+@media (hover:hover){.pl-x:hover{color:var(--bad)}}
 </style>
 <script src="config.js"></script>
 </head>
@@ -2508,10 +2527,23 @@ function goalCard(g, opt = {}) {
     <div class="bar ${g.doneAt ? 'good' : ''}" style="margin-top:8px"><i style="width:${pct}%"></i></div>
     ${parts}
     ${!p.parts && live && !p.all ? `<p class="sub g-hint">Прогрес рахується зі справ цієї цілі.</p>` : ''}
+    ${goalPlan(g, live)}
     <div class="row g-foot"><span class="sub">${p.parts ? `${Math.round(pct)}% · ${p.done} з ${p.total}` : g.target ? `${p.done} з ${g.target} справ` : `${p.done} з ${p.all} справ`}</span>
       ${live && !p.parts ? `<button class="link" data-a="goal-task" data-id="${g.id}">+ Справа</button>` : ''}
       ${g.doneAt ? `<button class="link" data-a="goal-undo" data-id="${g.id}">Повернути в роботу</button>` : g.closed ? `<button class="link" data-a="goal-reopen" data-id="${g.id}">Відкрити знову</button>` : `<button class="btn ${reached ? 'star' : ''}" data-a="goal-done" data-id="${g.id}">Досягнуто</button>`}</div>
     ${over ? `<div class="row g-over"><span class="sub" style="flex:1;min-width:120px">Термін минув.</span><button class="btn" data-a="goal-edit" data-id="${g.id}">Продовжити</button><button class="btn ghost" data-a="goal-close" data-id="${g.id}">Закрити</button></div>` : ''}
+  </div>`;
+}
+/* план цілі: необовʼязковий список кроків «як дійти». Тап — закреслити, × — прибрати. На зірки й прогрес не впливає. */
+function goalPlan(g, live) {
+  const st = g.plan || [], n = st.filter(x => x.done).length;
+  const open = st.length ? !(ui.planShut || {})[g.id] : !!(ui.planOpen || {})[g.id];
+  if (!st.length && !live) return '';
+  if (!st.length && !open) return `<button class="link gplan-new" data-a="plan-toggle" data-id="${g.id}">+ План: як дійти до цілі</button>`;
+  return `<div class="gplan">
+    ${st.length ? `<button class="gplan-h" data-a="plan-toggle" data-id="${g.id}" aria-expanded="${open}"><span>План</span><span class="sub">${n} з ${st.length}</span><i>${open ? '▴' : '▾'}</i></button>` : `<span class="label">План</span>`}
+    ${open ? `${st.length ? `<ul class="gplan-l">${st.map(x => `<li class="${x.done ? 'done' : ''}"><button class="pl-c" data-a="plan-step" data-id="${g.id}" data-s="${x.id}" aria-pressed="${!!x.done}"><span class="pl-box">${x.done ? '✓' : ''}</span><span class="pl-t">${esc(x.text)}</span></button>${live ? `<button class="pl-x" data-a="plan-del" data-id="${g.id}" data-s="${x.id}" aria-label="Прибрати крок">×</button>` : ''}</li>`).join('')}</ul>` : ''}
+    ${live ? `<form class="pl-add" data-f="plan-add" data-id="${g.id}"><input type="text" id="pl-${g.id}" placeholder="${st.length ? 'Ще крок' : 'Перший крок, напр. «Розписати ідеї»'}" maxlength="100" aria-label="Новий крок"><button class="btn" type="submit" aria-label="Додати крок">+</button></form>` : ''}` : ''}
   </div>`;
 }
 function openGoalSheet(id, roleId) {
@@ -3252,6 +3284,10 @@ document.addEventListener('click', async e => {
     case 'part-inc': case 'part-dec': { const g = goalById(id), x = g && (g.parts || []).find(y => y.id === b.dataset.p); if (!x) return;
       x.done = Math.max(0, Math.min(x.target, (x.done || 0) + (a === 'part-inc' ? 1 : -1))); commit();
       if (a === 'part-inc' && goalProg(g).reached) toast('Усі підцілі виконано — познач ціль досягнутою'); return; }
+    case 'plan-toggle': { const g = goalById(id); if (!g) return; const k = (g.plan || []).length ? 'planShut' : 'planOpen'; ui[k] = ui[k] || {}; ui[k][id] = !ui[k][id]; render((g.plan || []).length ? null : 'pl-' + id); return; }
+    case 'plan-step': { const g = goalById(id), x = g && (g.plan || []).find(y => y.id === b.dataset.s); if (!x) return; x.done = !x.done; commit();
+      if (x.done && g.plan.every(y => y.done)) toast('Усі кроки плану зроблено. Якщо ціль досягнута, познач її'); return; }
+    case 'plan-del': { const g = goalById(id); if (!g) return; g.plan = (g.plan || []).filter(y => y.id !== b.dataset.s); commit(); return; }
     case 'goal-task': { const g = goalById(id); if (!g) return; return openQuickAdd(today(), null, { role: g.role, goal: g.id }); }
     case 'goal-preset': { const el = document.getElementById('gl-deadline'); if (el) el.value = b.dataset.d; return; }
     case 'goal-done': { const g = goalById(id); if (!g) return; g.doneAt = T; g.closed = false; commit(); openGoalWon(g); return; }
@@ -3288,6 +3324,8 @@ document.addEventListener('submit', e => {
   const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
   const num = (id, d) => { const n = parseInt(document.getElementById(id).value, 10); return isNaN(n) ? d : Math.max(0, n); };
   switch (f.dataset.f) {
+    case 'plan-add': { const g = goalById(f.dataset.id), el = f.querySelector('input'), text = el ? el.value.trim().slice(0, 100) : ''; if (!g || !text) return;
+      (g.plan = g.plan || []).push({ id: uid(), text, done: false }); persist(); render('pl-' + g.id); return; }
     case 'addtoday': { const text = val('today-text'); if (!text) return; state.tasks.push(newTask({ text, day: T, ...readStars('today-stars'), ...readTags('today') })); persist(); render('today-text'); return; }
     case 'addplan': {
       const k = f.dataset.key, id = 'ap-' + k, text = val(id); if (!text) return;

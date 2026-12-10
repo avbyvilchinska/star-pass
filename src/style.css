@@ -1305,3 +1305,22 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .gt-w{text-align:right;min-width:0}
   .gt-d::before,.gt-w::before{content:attr(data-l);display:block;font-family:Onest,sans-serif;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
 }
+
+/* v12: план цілі */
+.gplan-new{display:block;margin-top:10px;font-size:.9rem}
+.gplan{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.gplan-h{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--fg);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.gplan-h .sub{font-weight:400}
+.gplan-h i{font-style:normal;margin-left:auto;color:var(--faint)}
+.gplan-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.gplan-l li{display:flex;align-items:flex-start;gap:4px}
+.pl-c{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;background:none;border:0;padding:6px 0;color:var(--fg);font:inherit;font-size:.93rem;text-align:left;cursor:pointer}
+.pl-box{flex:none;width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 1.5px var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:700;margin-top:1px}
+.pl-t{overflow-wrap:anywhere;min-width:0}
+.gplan-l li.done .pl-box{background:var(--good,#1F8A55);color:#fff;box-shadow:none}
+.gplan-l li.done .pl-t{text-decoration:line-through;color:var(--faint)}
+.pl-x{flex:none;width:28px;height:28px;border:0;background:none;color:var(--faint);font-size:1.1rem;cursor:pointer;border-radius:50%;padding:0}
+.pl-add{display:flex;gap:6px}
+.pl-add input{flex:1;min-width:0}
+.pl-add .btn{flex:none;width:40px;padding:0;justify-content:center}
+@media (hover:hover){.pl-x:hover{color:var(--bad)}}
