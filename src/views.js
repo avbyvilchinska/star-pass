@@ -148,7 +148,7 @@ function viewToday() {
   if (rep === 'ready') h += `<div class="note fire"><span class="grow">Можна повернути вогник.</span><button class="btn star" data-a="repair">Повернути</button></div>`;
   if (rep === 'used' || rep === 'hard') h += `<div class="note fire"><span class="grow">Учора вогник згас — починаємо нову серію.</span></div>`;
   // цілі
-  h += `<section class="sec"><header><h2>Цілі</h2><span>${goals.length > 1 ? 'гортай →' : ''}</span></header>
+  h += `<section class="sec"><header><h2>Цілі</h2>${(state.goals || []).length ? `<button class="gtbl-btn" data-a="goals-table">${TABLE_I}Таблиця</button>` : '<span></span>'}</header>
     <div class="gcar">${goals.map((g, k) => goalTile(g, k)).join('')}
       <button class="gt-new" data-a="goal-new-any"><b>+</b><span>${goals.length ? 'Ціль' : 'Постав першу ціль'}</span></button></div></section>`;
   // денна мета
@@ -289,8 +289,24 @@ function render(focusId) {
 }
 
 /* ================= sheets (modals) ================= */
+const TABLE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></svg>';
+function openGoalsTable() {
+  const T = today(), all = (state.goals || []).filter(g => roleById(g.role));
+  const act = all.filter(g => !g.doneAt && !g.closed).sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const fin = all.filter(g => g.doneAt || g.closed).sort((a, b) => (b.doneAt || b.deadline).localeCompare(a.doneAt || a.deadline));
+  const left = g => { const n = daysBetween(T, g.deadline); return n < 0 ? `<em class="late">прострочено на ${-n} дн.</em>` : n === 0 ? '<em class="late">сьогодні</em>' : `<em>ще ${n} дн.</em>`; };
+  const row = (g, done) => { const r = roleById(g.role), p = goalProg(g), pct = Math.round(goalPct(g));
+    return `<tr data-a="gt-open" data-id="${g.id}" tabindex="0"><td class="gt-r"><span>${roleMark(r)}</span>${esc(r.name)}</td><td class="gt-g"><b>${esc(g.title)}</b><span class="gt-bar"><i style="width:${pct}%"></i></span><small>${done ? (g.doneAt ? 'досягнуто' : 'закрито') : `${p.done} з ${p.total || 0}${p.parts ? '' : ' справ'} · ${pct}%`}</small></td><td class="gt-d" data-l="До">${fmtShort(g.deadline)}${done ? '' : left(g)}</td><td class="gt-w" data-l="Винагорода">${g.reward ? esc(g.reward) : '<span class="faint">—</span>'}</td></tr>`; };
+  const table = (list, done) => `<div class="gtbl-wrap"><table class="gtbl"><thead><tr><th>Роль</th><th>Ціль і прогрес</th><th>До</th><th>Винагорода</th></tr></thead><tbody>${list.map(g => row(g, done)).join('')}</tbody></table></div>`;
+  openSheet(`<div class="stack" style="gap:14px"><div><h3>Усі цілі</h3><p class="sub" style="margin:2px 0 0">${act.length} ${plural(act.length, 'активна', 'активні', 'активних')}${fin.length ? ` · ${fin.length} завершено` : ''} · від найближчого терміну</p></div>
+    ${act.length ? table(act, false) : '<p class="empty">Активних цілей поки немає.</p>'}
+    ${fin.length ? `<details><summary class="sub">Завершені (${fin.length})</summary>${table(fin, true)}</details>` : ''}
+    <button class="btn ghost" data-a="goal-new-any">+ Нова ціль</button></div>`);
+  document.querySelector('#sheet .sheet-card').classList.add('wide');
+}
 function openSheet(html, focusSel) {
   const s = document.getElementById('sheet');
+  s.querySelector('.sheet-card').classList.remove('wide');
   s.querySelector('.sheet-card').innerHTML = `<button class="icon-btn x" data-sheet-close aria-label="Закрити">×</button>` + html;
   s.hidden = false;
   const f = focusSel && s.querySelector(focusSel);

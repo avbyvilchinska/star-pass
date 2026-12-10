@@ -280,7 +280,7 @@ function rolesSplit(span) {
 function viewRoles() {
   if (ui.role && roleById(ui.role)) return viewRole(roleById(ui.role));
   const roles = state.roles || [], span = ui.rolesSpan === 'all' ? 'all' : 'week', W = weekOf(today());
-  let h = `<div class="s-roles"><header class="s-h"><div><small class="br">[ ${roles.length} ${plural(roles.length, 'роль', 'ролі', 'ролей')} ]</small><h1>Ролі</h1></div>${roles.length ? `<button class="rbtn" data-a="role-new" aria-label="Нова роль">+</button>` : ''}</header>`;
+  let h = `<div class="s-roles"><header class="s-h"><div><small class="br">[ ${roles.length} ${plural(roles.length, 'роль', 'ролі', 'ролей')} ]</small><h1>Ролі</h1></div>${roles.length ? `<div class="row" style="gap:8px;flex-wrap:nowrap">${(state.goals || []).length ? `<button class="gtbl-btn" data-a="goals-table" aria-label="Таблиця цілей">${TABLE_I}<span>Цілі</span></button>` : ''}<button class="rbtn" data-a="role-new" aria-label="Нова роль">+</button></div>` : ''}</header>`;
   if (!roles.length) return h + `<section class="wcard"><div class="flat-form">${roleForm(0)}</div></section></div>`;
   const { rows, free } = rolesSplit(span), total = rows.reduce((a, x) => a + x.done, 0) + free;
   const segs = rows.filter(x => x.done).map(x => ({ c: roleColor(x.r.id) || 'var(--faint)', n: x.done, name: x.r.name, e: x.r.e }));
